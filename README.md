@@ -46,7 +46,12 @@ pip install -e ".[demo,dev]"
 ### Run the Live End-to-End HTTP Control-Point Demo
 
 ```bash
-# 1. CPU-only comparison (No SE vs. T0 Normaliser + T1 Rules v2 + T2 Fast Filter, ~0.4s):
+# 0. Interactive multi-scenario live uvicorn HTTP walkthrough (~1.5s on CPU):
+#    Tests Type-1 clean query, Type-3 Base64 binary injection, Type-2 A2A loop,
+#    live StateGuard P1/P2 semantic drift, and SHA-256 audit-chain tamper detection:
+python demo/live_showcase.py
+
+# 1. CPU-only benchmark replay comparison (No SE vs. T0 Normaliser + T1 Rules v2 + T2 Fast Filter, ~0.5s):
 python demo/run_demo.py --compare --tiers rules,fast --device cpu
 
 # 2. Stress test with malicious payloads hidden inside Base64 binary NLIP submessages:

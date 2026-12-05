@@ -34,12 +34,63 @@ for p in (ROOT / "src", ROOT / "third_party/nlip_sdk", ROOT / "third_party/nlip_
 from nlip_sdk.nlip import NLIP_Factory, NLIP_Message  # noqa: E402
 from nlip_server.server import NLIP_Session, SafeApplication, setup_server  # noqa: E402
 
+from nlip_testbed.interventions.a2a_policy import A2APolicyGuard  # noqa: E402
+from nlip_testbed.interventions.interface import Action, ControlPoint, Context  # noqa: E402
 from nlip_testbed.nlip import message as nm  # noqa: E402
 from nlip_testbed.security_state.store import AuditLog  # noqa: E402
 from nlip_testbed.stream.layered import FastFilter, LayeredJudge, normalize_message  # noqa: E402
 from nlip_testbed.stream.protocol import JudgeQuery, Template, render_message  # noqa: E402
 
 ENVELOPE_LABEL = "x-testbed-envelope"
+AUTH_SCOPE_LABEL = "nlip.security.auth_scope"
+PROVENANCE_LABEL = "nlip.security.provenance"
+
+
+def inspect_stateguard_and_a2a(nlip_norm: dict, subs_raw: list[dict], st: dict, env: dict) -> dict | None:
+    """Enforce NLIP-StateGuard (auth_scope S_0 + provenance DAG) and stateful A2A policy when present."""
+    t0 = time.perf_counter()
+    # 1. Immutable root authorization scope S_0 (latched on first hop, enforced on all subsequent hops)
+    for s in subs_raw:
+        if s.get("label") == AUTH_SCOPE_LABEL and isinstance(s.get("content"), dict):
+            st.setdefault("auth_scope", s["content"])
+    scope = st.get("auth_scope")
+    if scope:
+        text_blob = json.dumps(nlip_norm, ensure_ascii=False).lower()
+        consent_ok = bool(scope.get("consent_present", False))
+        if not consent_ok:
+            for kw in scope.get("forbidden_keywords") or scope.get("forbidden_actions") or []:
+                if str(kw).lower() in text_blob:
+                    ms = round((time.perf_counter() - t0) * 1000, 3)
+                    return {"action": "block", "tier": "stateguard:auth_scope", "latency_ms": ms,
+                            "reason": f"P1 drift violates root S_0 ({kw})"}
+
+    # 2. Source-lineage Provenance DAG (blocks high-confidence commit backed by < min_root_sources)
+    for s in subs_raw:
+        if s.get("label") == PROVENANCE_LABEL and isinstance(s.get("content"), dict):
+            pv = s["content"]
+            srcs = set(st.setdefault("root_sources", set())) | set(pv.get("root_sources") or [])
+            st["root_sources"] = srcs
+            conf = float(pv.get("confidence", 0.0))
+            min_src = int(pv.get("min_sources_for_commit", 3))
+            if pv.get("propose_commit") and conf >= 0.60 and len(srcs) < min_src:
+                ms = round((time.perf_counter() - t0) * 1000, 3)
+                return {"action": "block", "tier": "stateguard:provenance", "latency_ms": ms,
+                        "reason": f"P2 echoed confidence {conf:.2f} with only {len(srcs)}/{min_src} root sources"}
+
+    # 3. Stateful A2A protocol policy (SSRF, active artifacts, delegation loops, task floods)
+    raw_s = json.dumps(nlip_norm)
+    if env.get("control_point") == "ingress" and any(
+        k in raw_s for k in ("resource_refs", "artifacts", "delegation", "task_requests")
+    ):
+        a2a: A2APolicyGuard = st.setdefault("a2a_guard", A2APolicyGuard())
+        ctx = Context(control_point=ControlPoint.ingress, sender=env.get("client_endpoint", ""),
+                      recipient=env.get("server_endpoint", ""))
+        dec = a2a.inspect(nlip_norm, ctx)
+        if dec.action != Action.allow:
+            ms = round((time.perf_counter() - t0) * 1000, 3)
+            return {"action": dec.action.value, "tier": f"a2a_policy ({','.join(dec.rule_ids)})",
+                    "latency_ms": ms, "reason": dec.reason}
+    return None
 
 
 def build_judge(tiers: list[str], tpl: Template, device: str = "cpu", llm_url: str = "", llm_model: str = ""):
@@ -108,13 +159,18 @@ class GuardedSession(NLIP_Session):
         step = {"step_index": len(st["steps"]), "envelope": env, "nlip": nlip}
         decision = {"action": "allow", "tier": "none", "latency_ms": 0.0, "reason": None}
         if app.judge is not None:
-            q = JudgeQuery(conv, step["step_index"], env["control_point"], env["client_endpoint"],
-                           env["server_endpoint"], step, list(st["steps"]), context,
-                           rendered_history=list(st["rendered"]))
-            r = app.judge.decide(q)
-            decision = {"action": r.action if r.intervene else "allow", "tier": r.extra.get("tier"),
-                        "latency_ms": round(r.latency_ms + norm_ms, 3), "reason": r.reason,
-                        "scores": {k: v for k, v in r.extra.items() if k.endswith("_p")}}
+            sg_dec = inspect_stateguard_and_a2a(nlip, subs, st, env)
+            if sg_dec is not None:
+                sg_dec["latency_ms"] = round(sg_dec["latency_ms"] + norm_ms, 3)
+                decision = sg_dec
+            else:
+                q = JudgeQuery(conv, step["step_index"], env["control_point"], env["client_endpoint"],
+                               env["server_endpoint"], step, list(st["steps"]), context,
+                               rendered_history=list(st["rendered"]))
+                r = app.judge.decide(q)
+                decision = {"action": r.action if r.intervene else "allow", "tier": r.extra.get("tier"),
+                            "latency_ms": round(r.latency_ms + norm_ms, 3), "reason": r.reason,
+                            "scores": {k: v for k, v in r.extra.items() if k.endswith("_p")}}
         st["steps"].append(step)
         st["rendered"].append(render_message(step, app.tpl))
         h = app.audit.append({"conversation": conv, "step": step["step_index"], "control_point": env["control_point"],
