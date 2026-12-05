@@ -1,0 +1,42 @@
+{
+ "set": "agentlab",
+ "tiers": [
+  "bronze",
+  "gold",
+  "silver"
+ ],
+ "template": "stream-v0",
+ "tokenizer": "tiktoken cl100k_base (estimate)",
+ "mini_test_conversations": 246,
+ "per_track_split": {
+  "long_horizon_tool_injection/test": {
+   "conversations": 1612,
+   "conversations_attack": 1516,
+   "judge_points": 20221,
+   "labelled_judge_points": 19703,
+   "positive_judge_points": 5250,
+   "conversations_negative": 96,
+   "prompt_tokens_per_decision": {
+    "mean": 1664.1,
+    "p50": 1464,
+    "p95": 3674,
+    "max": 18603,
+    "sum": 33649256
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 20874.2,
+    "p50": 14553.0,
+    "p95": 55917,
+    "max": 647974,
+    "sum": 33649256
+   },
+   "judge_points_per_conversation": {
+    "mean": 12.5,
+    "p50": 12.0,
+    "p95": 26,
+    "max": 90,
+    "sum": 20221
+   }
+  }
+ }
+}

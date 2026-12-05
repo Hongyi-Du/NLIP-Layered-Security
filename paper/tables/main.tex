@@ -1,0 +1,14 @@
+\begin{tabular}{@{}lccccc@{}}
+\rowcolor{navy}\hd{Security function} & \hd{Bal.} & \hd{Onset} & \hd{Clean} & \hd{ms/msg} & \hd{Delay (s)} \\
+\midrule
+Rules v1 (keywords) & .755 & .510 & 1.00 & 0.1 & $<$0.01 \\
+\rowcolor{zebra}Rules v2 (+ dev-selected) & .847 & .694 & 1.00 & 0.2 & $<$0.01 \\
+9B zero-shot, every msg & .490 & .582 & .398 & 393 & 2.59 \\
+\rowcolor{zebra}9B fine-tuned, every msg & .873 & .854 & .891 & 439 & 3.26 \\
+Jev 0.6B, every msg & .854 & .791 & .916 & 40 & 0.24 \\
+\midrule
+\rowcolor{ours}SE: T0--T3 (no LLM) & .858 & .800 & .916 & 20 & 0.13 \\
+\rowcolor{ours}SE: T0--T4 & \textbf{.876} & .844 & .907 & \textbf{26} & \textbf{0.26} \\
+\rowcolor{ours}SE: T0--T5 (human)$^\dagger$ & .885 & .863 & .907 & 206 & 4.61 \\
+\bottomrule
+\end{tabular}

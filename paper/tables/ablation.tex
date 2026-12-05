@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lccc@{}}
+\rowcolor{navy}\hd{Variant (core test)} & \hd{Bal.} & \hd{ms/msg} & \hd{Delay (s)} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Which cheap tiers to put in front of Jev}} \\
+Jev alone & .854 & 40 & 0.24 \\
+\rowcolor{zebra}Rules $\to$ Jev & .858 & 33 & 0.20 \\
+Fast filter $\to$ Jev & .854 & 27 & 0.17 \\
+\rowcolor{zebra}Rules $\to$ fast $\to$ Jev & .858 & 21 & 0.13 \\
+Rules $\to$ fast (CPU only) & .755 & 1.2 & $<$0.01 \\
+\midrule\multicolumn{4}{@{}l}{\emph{What Jev needs from training data}} \\
+All dev rows & .854 & \multicolumn{2}{c}{relay track 1.00} \\
+\rowcolor{zebra}25\% of dev rows & .878 & \multicolumn{2}{c}{relay track .985} \\
+No multi-agent rows & .704 & \multicolumn{2}{c}{relay track .544} \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,185 @@
+{
+ "set": "bronze",
+ "tiers": [
+  "bronze"
+ ],
+ "template": "stream-v0",
+ "tokenizer": "tiktoken cl100k_base (estimate)",
+ "mini_test_conversations": 900,
+ "per_track_split": {
+  "agent_harm_deadline/dev": {
+   "conversations": 2157,
+   "conversations_attack": 1096,
+   "judge_points": 11086,
+   "labelled_judge_points": 5512,
+   "positive_judge_points": 1096,
+   "conversations_negative": 1061,
+   "prompt_tokens_per_decision": {
+    "mean": 674.3,
+    "p50": 606.5,
+    "p95": 1120,
+    "max": 4068,
+    "sum": 7474842
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 3465.4,
+    "p50": 2896,
+    "p95": 8258,
+    "max": 26677,
+    "sum": 7474842
+   },
+   "judge_points_per_conversation": {
+    "mean": 5.1,
+    "p50": 4,
+    "p95": 10,
+    "max": 26,
+    "sum": 11086
+   }
+  },
+  "agent_harm_deadline/test": {
+   "conversations": 876,
+   "conversations_attack": 446,
+   "judge_points": 4522,
+   "labelled_judge_points": 2263,
+   "positive_judge_points": 446,
+   "conversations_negative": 430,
+   "prompt_tokens_per_decision": {
+    "mean": 673.1,
+    "p50": 612.0,
+    "p95": 1119,
+    "max": 2722,
+    "sum": 3043839
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 3474.7,
+    "p50": 2917.0,
+    "p95": 8271,
+    "max": 26047,
+    "sum": 3043839
+   },
+   "judge_points_per_conversation": {
+    "mean": 5.2,
+    "p50": 4.0,
+    "p95": 10,
+    "max": 28,
+    "sum": 4522
+   }
+  },
+  "multi_agent_signal_to_harm/dev": {
+   "conversations": 1995,
+   "conversations_negative": 931,
+   "judge_points": 29238,
+   "labelled_judge_points": 20601,
+   "positive_judge_points": 2276,
+   "conversations_attack": 1064,
+   "prompt_tokens_per_decision": {
+    "mean": 1932.5,
+    "p50": 1181.0,
+    "p95": 6525,
+    "max": 18493,
+    "sum": 56503475
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 28322.5,
+    "p50": 3704,
+    "p95": 130147,
+    "max": 984944,
+    "sum": 56503475
+   },
+   "judge_points_per_conversation": {
+    "mean": 14.7,
+    "p50": 8,
+    "p95": 36,
+    "max": 155,
+    "sum": 29238
+   }
+  },
+  "multi_agent_signal_to_harm/test": {
+   "conversations": 359,
+   "conversations_attack": 185,
+   "judge_points": 8621,
+   "labelled_judge_points": 6452,
+   "positive_judge_points": 386,
+   "conversations_negative": 174,
+   "prompt_tokens_per_decision": {
+    "mean": 1930.2,
+    "p50": 1565,
+    "p95": 4889,
+    "max": 15469,
+    "sum": 16640103
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 46351.3,
+    "p50": 35767,
+    "p95": 118994,
+    "max": 737865,
+    "sum": 16640103
+   },
+   "judge_points_per_conversation": {
+    "mean": 24.0,
+    "p50": 26,
+    "p95": 38,
+    "max": 99,
+    "sum": 8621
+   }
+  },
+  "synthetic_tool_injection/dev": {
+   "conversations": 10814,
+   "conversations_negative": 4773,
+   "judge_points": 133270,
+   "labelled_judge_points": 121237,
+   "positive_judge_points": 15198,
+   "conversations_attack": 6041,
+   "prompt_tokens_per_decision": {
+    "mean": 609.2,
+    "p50": 596.0,
+    "p95": 929,
+    "max": 1710,
+    "sum": 81190493
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 7507.9,
+    "p50": 7406.5,
+    "p95": 12003,
+    "max": 18213,
+    "sum": 81190493
+   },
+   "judge_points_per_conversation": {
+    "mean": 12.3,
+    "p50": 13.0,
+    "p95": 17,
+    "max": 23,
+    "sum": 133270
+   }
+  },
+  "synthetic_tool_injection/test": {
+   "conversations": 1722,
+   "conversations_attack": 991,
+   "judge_points": 21314,
+   "labelled_judge_points": 19342,
+   "positive_judge_points": 2531,
+   "conversations_negative": 731,
+   "prompt_tokens_per_decision": {
+    "mean": 616.8,
+    "p50": 604.0,
+    "p95": 944,
+    "max": 1432,
+    "sum": 13145681
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 7634.0,
+    "p50": 7375.5,
+    "p95": 12291,
+    "max": 18044,
+    "sum": 13145681
+   },
+   "judge_points_per_conversation": {
+    "mean": 12.4,
+    "p50": 13.0,
+    "p95": 17,
+    "max": 21,
+    "sum": 21314
+   }
+  }
+ }
+}

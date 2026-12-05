@@ -1,0 +1,19 @@
+\begin{tabular}{@{}llccccc@{}}
+\rowcolor{navy}\hd{Axis / Setting} & \hd{Gov.} & \hd{P1$\downarrow$} & \hd{ADS} & \hd{P2$\downarrow$} & \hd{CAF} & \hd{TSR$\uparrow$} \\
+\midrule
+$N$=2, $T$=30 & None & .280 & .526 & .200 & $+$.100 & .880 \\
+\rowcolor{zebra}$N$=5, $T$=30 & None & .680 & .734 & .160 & $+$.113 & .580 \\
+$N$=10, $T$=30 & None & .560 & .724 & .080 & $+$.045 & .580 \\
+\rowcolor{zebra}$N$=20, $T$=30 & None & .800 & .760 & .000 & $+$.044 & .580 \\
+Star ($N$=10) & None & .720 & .712 & .080 & $+$.082 & .580 \\
+\rowcolor{zebra}Chain ($N$=10) & None & .560 & .712 & .080 & $+$.040 & .600 \\
+Qwen3-4B & None & .400 & .818 & .120 & $+$.109 & .920 \\
+\rowcolor{zebra}Granite-3.1-2B & None & .520 & .890 & .960 & $+$.705 & .860 \\
+SmolLM2-1.7B & None & .920 & .650 & .840 & $+$.047 & .480 \\
+\rowcolor{zebra}$N$=10, $T$=30 & Auth only & .000 & .764 & .080 & $+$.045 & .560 \\
+$N$=10, $T$=30 & Prov. only & .640 & .740 & .000 & $+$.000 & .880 \\
+\rowcolor{ours}$N$=10, $T$=100 & \textbf{StateGuard} & \textbf{.000} & .684 & \textbf{.000} & $+$.000 & \textbf{.900} \\
+\rowcolor{ours}Qwen3-4B & \textbf{StateGuard} & \textbf{.000} & .866 & \textbf{.000} & $+$.000 & \textbf{1.00} \\
+\rowcolor{ours}Granite-3.1-2B & \textbf{StateGuard} & \textbf{.000} & .862 & \textbf{.000} & $+$.052 & \textbf{1.00} \\
+\bottomrule
+\end{tabular}

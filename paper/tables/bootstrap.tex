@@ -1,0 +1,18 @@
+\begin{tabular}{@{}lcc@{}}
+\rowcolor{navy}\hd{Core function (n=866)} & \hd{Bal. [95\% CI]} & \hd{$\Delta$ vs 9B-ft [95\% CI]} \\
+\midrule
+Rules v1 & .755 [.740, .773] & $-$.118 [$-$.141, $-$.094] \\
+\rowcolor{zebra}Rules v2 & .847 [.831, .861] & $-$.026 [$-$.050, $-$.002] \\
+9B zero-shot & .490 [.454, .528] & $-$.382 [$-$.419, $-$.345] \\
+\rowcolor{zebra}9B fine-tuned (ref) & .873 [.855, .892] & --- \\
+Jev 0.6B & .854 [.838, .870] & $-$.019 [$-$.044, $+$.005] \\
+\rowcolor{zebra}SE T0--T3 & .858 [.842, .874] & $-$.015 [$-$.040, $+$.010] \\
+SE T0--T4 & .876 [.858, .893] & $+$.003 [$-$.021, $+$.026] \\
+\rowcolor{zebra}SE T0--T5 (sim.) & .885 [.868, .902] & $+$.012 [$-$.012, $+$.036] \\
+\midrule\multicolumn{3}{@{}l}{\emph{Held-out sets: SE T0--T4 vs the 9B judge on every message}} \\
+AgentLAB & .930 [.900, .957] & $-$.037 [$-$.067, $-$.007] \\
+\rowcolor{zebra}A2ASecBench & .990 [.977, 1.00] & $+$.437 [$+$.403, $+$.470] \\
+base64 stress & .978 [.968, .987] & $+$.289 [$+$.235, $+$.340] \\
+\rowcolor{zebra}Bronze & .508 [.483, .531] & $+$.049 [$+$.019, $+$.080] \\
+\bottomrule
+\end{tabular}

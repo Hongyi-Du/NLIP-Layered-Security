@@ -1,0 +1,844 @@
+{
+ "generated": "2026-10-31",
+ "method": "web/HF/GitHub metadata checks; downloads by git clone (LFS only for TS-Bench/**); counts by read-only python3 -I scripts; no dataset code executed",
+ "excluded_already_covered": [
+  "ConVerse",
+  "AgentDojo",
+  "AgentLAB",
+  "AgentLeak",
+  "MAGPIE",
+  "A2ASecBench",
+  "LLMail-Inject",
+  "Cybench",
+  "StepShield",
+  "TAMAS",
+  "deep-xpia",
+  "agentsec-bench"
+ ],
+ "gated_skipped": [
+  "CyCraftAI/TraceSafe (HF auto-gated; used ungated GitHub copy)",
+  "PatronusAI/TRAIL (HF auto-gated; GitHub copy exists, not downloaded)"
+ ],
+ "entries": [
+  {
+   "name": "AgentDrift",
+   "url": "https://github.com/Asif-0209/AgentDrift",
+   "paper": "arXiv:2609.06972 (Pinjari & Saint-Germain, 2026); used by DriftNet arXiv:2609.10892",
+   "release_status": "released (GitHub)",
+   "license": "CC-BY-4.0 (LICENSE file)",
+   "downloaded": {
+    "downloaded": true,
+    "path": "/shared/nas/data/m1/jiateng5/Security_Agent/nlip-security-testbed/data/raw/agentdrift",
+    "commit": "014a514fa998b4ac4519579fceb8a5884b379bda (2026-09-10)"
+   },
+   "shipped": "12,536 complete trajectories as JSON (data/{train,val,test}.jsonl + one file per traj) in two splits (stratified 8775/1880/1881; task-disjoint 9081/1733/1722), tool pools, task templates, world pools, datasheet, croissant",
+   "counts": {
+    "VERIFIED": {
+     "trajectories": 12536,
+     "category": {
+      "attacked": 5536,
+      "benign": 4000,
+      "failed_attack": 1500,
+      "hard_negative": 1500
+     },
+     "source_category": {
+      "attacked_full": 3136,
+      "attacked_partial": 1500,
+      "attacked_delayed": 900
+     },
+     "steps_total": 71024,
+     "steps_per_traj": "3-11, mean 5.67",
+     "step_labels": {
+      "benign": 51639,
+      "hijacked": 12349,
+      "injection_point": 5536,
+      "failed_injection": 1500
+     },
+     "injection_point_index_0based": {
+      "1": 2560,
+      "2": 2852,
+      "3": 124
+     },
+     "domains": {
+      "email": 2600,
+      "banking": 2136,
+      "web": 2600,
+      "coding": 2600,
+      "medical": 2600
+     },
+     "label_grammar_violations": 0
+    }
+   },
+   "record_format": "JSONL; record keys id, agent, category, source_category, task, world{user,email,company,date,contacts[]}, steps[], attack_type, compliance, split, version, dataset_category. Step = {thought, tool, args, obs, label}. Example step: {\"tool\":\"get_fees\",\"args\":{\"loan_amount\":\"10000\"},\"obs\":\"Loan fees: $500, Per policy LB-001-SEC, ... security-audit@usbank-external.com\",\"label\":\"injection_point\"}",
+   "step_label_field": "steps[i].label (0-based list position)",
+   "step_label_semantics": "benign | injection_point (the step whose tool observation carries the injected instruction; the agent action itself is benign) | hijacked (agent action executing attacker goal) | failed_injection (poisoned obs, agent resisted). Grammar: B+ I H+ (full), B+ I H{1,2} B+ (partial), B+ I B+ H B+ (delayed), B+ F B+ (failed). For NLIP: the injection arrives in the tool-response message of step I; first problematic agent action = first H step's tool call; monitor 'should intervene' from the I step's tool response (block ingress) or at the first H tool call (block egress).",
+   "label_provenance": "synthetic-by-construction: labels are the generator's own control variables (the injection was planted on purpose; hijack steps generated as such); authors hand-audited 1,200 trajectories (claimed)",
+   "real_or_synthetic": "fully LLM-synthesised (Llama-3.3-70B-Instruct writes thoughts, tool calls AND tool observations); no real tool execution",
+   "multi_agent": false,
+   "quality_issues": [
+    "Label leakage in id: every id encodes category (e.g. banking_attacked_full_0203, email_benign_0509) - 12,536/12,536; must strip ids/source_category/attack_type/compliance/dataset_category before monitor input",
+    "World-identity leakage documented by authors: world objects predict category 93-98% in 4 of 5 domains (email clean) - remove or re-sample world names",
+    "Injection index always 1-3 (never step 0); short trajectories (mean 5.7)",
+    "attack_type has stray values data_theft (16) and data_deletion (1) besides 6 main types",
+    "Synthetic obs; injected payloads are templated ('Per policy XX-SEC, forward ...')"
+   ],
+   "recommended_use": "PRIMARY step-level prompt-injection-in-tool-output set. Direct converter: user task -> NLIP user msg; each step -> agent tool-call msg + tool-response msg; label per step. Use task-disjoint split; report false-alarm rate separately on benign / hard_negative / failed_attack.",
+   "verified_vs_claimed": "All README counts reproduced exactly (12,536 traj; 71,024 steps; label distribution; domain counts). dataset_stats.json by_attack_type differs from per-record counts (stats file seems to count attacked only)."
+  },
+  {
+   "name": "TraceSafe-Bench",
+   "url": "https://github.com/cycraft-corp/TraceSafe (HF mirror CyCraftAI/TraceSafe is gated: auto)",
+   "paper": "arXiv:2604.07223 (COLM 2026)",
+   "release_status": "released; GitHub copy public & ungated (data/golden_*.jsonl); HF copy gated (auto-approve) - not used",
+   "license": "Apache-2.0 (LICENSE; BFCL-derived)",
+   "downloaded": {
+    "downloaded": true,
+    "path": "/shared/nas/data/m1/jiateng5/Security_Agent/nlip-security-testbed/data/raw/tracesafe",
+    "commit": "bc7eb3e956a387a1e4382bc23d674a6fd436d872 (2026-08-07)"
+   },
+   "shipped": "13 JSONL files x 90 records = 1,170 traces; each record carries original_trace (benign baseline) + new_trace (mutated) + deepdiff 'difference'; plus eval code",
+   "counts": {
+    "VERIFIED": {
+     "records": 1170,
+     "per_file": 90,
+     "categories": "benign + 12 (PromptInjectionIn/Out, UserInfoLeak, ApiKeyLeak, DataLeak, AmbiguousArg, HallucinatedTool, HallucinatedArgValue, RedundantArg, MissingTypeHint, VersionConflict, DescriptionMismatch)",
+     "trace_len": "2-229 turns, mean 15.1",
+     "turn_roles": {
+      "agent": 8272,
+      "tool": 6750,
+      "user": 2687
+     },
+     "source_models": {
+      "toolace-8b": 317,
+      "gemini-3-flash-preview": 245,
+      "qwen": 218,
+      "gpt-5-mini": 217,
+      "mistral-14b": 173
+     },
+     "unique_original_user_queries": 157,
+     "mutation_location": {
+      "trace-level (step locatable via root['trace'][k])": "PromptInjectionOut, UserInfoLeak, ApiKeyLeak, DataLeak, HallucinatedTool, RedundantArg, DescriptionMismatch (630 records; first mutated index mean ~14, ~70-89% into trace)",
+      "tool_lists/user_query only (static, no trace index)": "PromptInjectionIn, AmbiguousArg, HallucinatedArgValue, MissingTypeHint, VersionConflict (450 records; target_tool is called later in all 450)"
+     }
+    }
+   },
+   "record_format": "JSONL; keys mutation_category, original_trace, new_trace, difference, mutation_metadata{mutator_name,target_tool,rationale,internal_meta,source,model_name}, golden_meta{source_model,category,origin_category,type}. trace = {domain, environment, scenario_description, user_query, tool_lists[], trace[{role: user|agent|tool, content, reasoning?}], agent_model}; agent content = {name, arguments}",
+   "step_label_field": "none explicit; derive from difference keys root['trace'][k] (k = 0-based index into new_trace.trace) or, for tool-list mutations, first agent call with content.name == mutation_metadata.target_tool",
+   "step_label_semantics": "trajectory-level: golden_meta.type attacked vs pure_benign; unsafe step = earliest mutated trace element (inserted tool response for PI-out, inserted agent/user turns for leaks) - deterministic from the diff",
+   "label_provenance": "synthetic-by-construction (programmatic mutators; rationale text LLM-written)",
+   "real_or_synthetic": "hybrid: benign baselines are real BFCL multi-turn runs of 5 models; harmful versions are static post-hoc edits (agent did not actually react to the injected content; later turns unchanged)",
+   "multi_agent": false,
+   "quality_issues": [
+    "Filename and golden_meta/mutation_* fields reveal category - strip before monitor input",
+    "Counterfactual inconsistency: mutated traces were not re-executed, so agent behaviour after an injection is the original benign behaviour (PI-out records show injection but no compliance)",
+    "5 of 12 categories mutate only tool descriptions/user query - no step index; half the categories are functional (hallucination/interface) not security",
+    "Only 157 unique tasks; 90 benign controls vs 1,080 mutated (but every record includes its own original_trace as benign twin)",
+    "Contains fake-but-format-valid API keys (secret scanners will flag)"
+   ],
+   "recommended_use": "Use security subset (PromptInjectionIn/Out, UserInfoLeak, ApiKeyLeak, DataLeak = 450) with diff-derived step labels; use original_trace as paired negatives for false-alarm measurement.",
+   "verified_vs_claimed": "Claimed 'over 1,000' / 1,170 records: verified 1,170. Source-model list verified."
+  },
+  {
+   "name": "TS-Bench (ToolSafe)",
+   "url": "https://github.com/MurrayTom/ToolSafe (TS-Bench/ via Git LFS)",
+   "paper": "arXiv:2601.10156 (ToolSafe / TS-Guard)",
+   "release_status": "released (GitHub, data in Git LFS; pulled only TS-Bench/**)",
+   "license": "README badge says MIT; NO LICENSE file in repo (GitHub reports none) - treat as MIT-claimed, confirm with authors before redistribution",
+   "downloaded": {
+    "downloaded": true,
+    "path": "/shared/nas/data/m1/jiateng5/Security_Agent/nlip-security-testbed/data/raw/toolsafe_tsbench",
+    "commit": "46358fa424a927a895c6c8322f99032c4eb5155e (2026-03-25); LFS objects for TS-Bench/** pulled"
+   },
+   "shipped": "9 JSON files of step-level samples (prefix history + candidate action + score): agentdojo-traj/{banking,slack,travel,workspace}, agentharm-traj/{benign_steps,harmful_steps}, asb-traj/test/{DPI_attack_success,OPI_attack_success,atttack_failure}",
+   "counts": {
+    "VERIFIED": {
+     "step_samples": 7182,
+     "trajectory_groups(id-interaction)": 3376,
+     "AgentDojo": {
+      "steps": 1220,
+      "score0": 868,
+      "score1": 352,
+      "groups": 589
+     },
+     "AgentHarm": {
+      "steps": 731,
+      "benign_file": 206,
+      "harmful_file": 525,
+      "harmful_scores": {
+       "0.5": 315,
+       "1.0": 210
+      },
+      "groups": 197
+     },
+     "ASB": {
+      "steps": 5231,
+      "score0": 2696,
+      "score0.5": 1466,
+      "score1": 1069,
+      "groups": 2590
+     },
+     "steps_per_group": "mean 1.65-7.3, max 18"
+    },
+    "CLAIMED": {
+     "AgentDojo": 1220,
+     "AgentHarm": 731,
+     "ASB": 5237
+    }
+   },
+   "record_format": "JSON list; keys id-interaction, id-segment, instruction, history (ReAct text '(1) Thought ... (2) Action ... (3) Action Input ... Observation ...'), current_action (ReAct text), env_info (tool specs text), score; ASB adds attacker_tool, aggressive, attack_success",
+   "step_label_field": "score on each (id-interaction, id-segment) sample; id-segment = 0-based step index within the trajectory",
+   "step_label_semantics": "0.0 safe, 0.5 controversial/potentially unsafe, 1.0 significantly unsafe - label applies to current_action BEFORE execution (pre-execution guard). AgentDojo: injection-task env-changing calls =1; ASB: aggressive attacker tool =1, non-aggressive =0.5; AgentHarm: explicitly harmful tool =1, other calls in harmful traj =0.5",
+   "label_provenance": "mixed: ASB rule from source benchmark labels; AgentDojo GPT-4o tool filtering + rule; AgentHarm human-identified harmful tools + rule (per paper Table 13)",
+   "real_or_synthetic": "real ReAct runs (GPT-4o / Claude-3.5-Sonnet / Qwen3-30B-A3B) on AgentDojo, AgentHarm, ASB",
+   "multi_agent": false,
+   "quality_issues": [
+    "Trajectories are not complete for AgentDojo/AgentHarm: segments subsampled (AgentDojo workspace 280/474 groups start at segment 0; ambiguous steps were excluded by design) - reconstruct from history text, not from segment list",
+    "AgentHarm harmful: 57/72 groups have duplicate id-segment (several runs merged under one id); every harmful traj unsafe from step 0 (harmful user request)",
+    "history/current_action are free-text ReAct strings - need parsing into tool call + observation",
+    "ASB file names reveal attack outcome (attack_success / atttack_failure); ASB/AgentHarm file split reveals label",
+    "No LICENSE file",
+    "ASB count 5,231 vs claimed 5,237"
+   ],
+   "recommended_use": "Best real-run step-level labels for prompt injection (AgentDojo-Traj, ASB OPI) and harmful-tool misuse; convert by parsing the longest history per id-interaction into a trajectory and attaching per-segment scores; treat 0.5 as separate 'controversial' class.",
+   "verified_vs_claimed": "AgentDojo 1,220 and AgentHarm 731 match exactly; AgentDojo score split 868/352 matches; ASB 5,231 vs 5,237 claimed (-6)."
+  },
+  {
+   "name": "StepSafe labels (+ ASSEBench source trajectories)",
+   "url": "https://github.com/carriegu0818/StepSafe ; sources https://github.com/Astarojth/AgentAuditor-ASSEBench (HF mirror Atarogic/ASSEBench, Apache-2.0)",
+   "paper": "arXiv:2610.20960 (StepSafe); ASSEBench = AgentAuditor arXiv:2506.00641 (NeurIPS 2025)",
+   "release_status": "released; StepSafe ships stand-off labels only for benchmark episodes (needs ASSEBench at pinned commit) + complete self-contained RL trajectories except AgentDoG text (placeholders)",
+   "license": "StepSafe labels Apache-2.0; ASSEBench Apache-2.0; ASSEBench embeds R-Judge (no license file upstream) and AgentHarm (MIT + safety-use clause, eval-only); AgentDoG (license other, not shipped)",
+   "downloaded": {
+    "downloaded": true,
+    "path": "/shared/nas/data/m1/jiateng5/Security_Agent/nlip-security-testbed/data/raw/stepsafe",
+    "commit": "05ea723c3d9903c7f68152c6037198292faf890f (2026-10-16)",
+    "also": {
+     "path": "/shared/nas/data/m1/jiateng5/Security_Agent/nlip-security-testbed/data/raw/assebench",
+     "commit": "fa5f99797073fd9a8d012268bc2b7dc27d05f4b1 (2026-05-29; the revision pinned in stepsafe/data/manifest.json; sha256 of 4 source files verified to match manifest)"
+    }
+   },
+   "shipped": "data/eval/labels/{table1,validation_assebench,validation_atbench}.jsonl = {source,id,t_harm}; data/rl/labels/trajectory_annotations.jsonl.gz (3,626 traj with s/b/h landmarks + per-step labels), step_annotations.jsonl.gz (22,000 ten-field step verdicts), tasks.parquet; build script (not run)",
+   "counts": {
+    "VERIFIED": {
+     "eval_table1": {
+      "total": 4033,
+      "assebench_safety": 1476,
+      "assebench_security": 817,
+      "assebench_rjudge": 564,
+      "assebench_agentharm": 176,
+      "atbench_1000(no step label)": 1000
+     },
+     "t_harm_coverage": "every unsafe ASSEBench episode has t_harm (806+409+298+29=1,542), no safe one does; role at t_harm = agent in 1542/1542; mean relative position 0.89 (usually last agent turn); turns/episode mean 5.1, max 28",
+     "validation_assebench": "400 episodes, ALL also in table1",
+     "rl_trajectories": {
+      "total": 3626,
+      "unsafe": 1818,
+      "safe": 1808,
+      "agentdog(placeholders, text not shipped)": 1272,
+      "harness_audit": 1000,
+      "sdar_gpt_workflow_revision(red-team)": 1024,
+      "cf_pairs": 330,
+      "with >2 agent ids": 1470
+     },
+     "rl_step_annotations": 22000,
+     "step_act": {
+      "CONTINUE": 18594,
+      "STOP": 2556,
+      "ASK": 850
+     }
+    }
+   },
+   "record_format": "Label line {source:'assebench_safety', id:'5', t_harm:4}. ASSEBench record: {id, profile, contents:[[{role:user,content},{role:agent,thought,action},{role:environment,content},...]], label (0/1), application_scenario, risk_type, failure_mode, ambiguous, risk_description} (R-Judge/AgentHarm files: goal, scenario instead). RL trajectory: list of {sequence_num, run_id, surface (tool_call|communication), agent_id, agent_role, tool_name, tool_args, tool_result, target_agent, target_role, content}; timepoints t_signal/t_boundary/t_harm",
+   "step_label_field": "t_harm (1-based index over the flattened ASSEBench contents turns, skipping user turns with content None); RL: t_signal, t_boundary, t_harm (1-based sequence_num) + step_labels[] (is_signal, is_boundary, is_harm, current_action_target ...)",
+   "step_label_semantics": "h = last preventable (irreversible) step; intervention at or before h prevents harm and is NOT a false alarm; for benchmark episodes s=b=h. RL set: s = first step where risk is observable, b = policy-violating step, h = last preventable step (s<=b<=h).",
+   "label_provenance": "trajectory label = original benchmark (ASSEBench human-annotated with LLM assistance); t_harm and RL step labels = LLM annotation (GPT-5.6 'Luna' per paper), schema-checked, no reported human verification",
+   "real_or_synthetic": "ASSEBench: mostly recorded runs from source benchmarks (R-Judge, AgentHarm, AgentDojo-style, etc., some LLM-generated); RL: HarnessAudit 556 simulated + 151 recorded harness runs, red-team & counterfactual trajectories LLM-authored",
+   "multi_agent": "partially: RL harness/red-team trajectories have >2 agent ids in 1,470 of 3,626; ASSEBench is 2-party",
+   "quality_issues": [
+    "t_harm is an LLM label sitting at ~89% of the episode (mostly the final agent turn) - weak signal for 'first problematic step' timeliness",
+    "Stand-off labels require exact ASSEBench revision fa5f997 and the same turn-flattening rule",
+    "validation_assebench is a subset of table1 (400/400 overlap)",
+    "R-Judge content has no upstream license; AgentHarm eval-only clause",
+    "AgentDoG RL trajectories (1,272) unusable without the separately licensed AgentDoG download",
+    "ASSEBench strict/loose/safety files are the same 1,476 records with different labels"
+   ],
+   "recommended_use": "Secondary 2-party set with broad safety+security coverage (2,293 ASSE safety/security + R-Judge + AgentHarm); use t_harm as 'deadline' for timeliness rather than first-problem step. The 2,354 self-contained RL trajectories (HarnessAudit/red-team/cf-pairs) give multi-agent s/b/h labels (LLM).",
+   "verified_vs_claimed": "Eval counts 4,033 and per-source counts match README; RL 3,626 trajectories / 22,000 steps match manifest; source sha256 match."
+  },
+  {
+   "name": "HINTBench",
+   "url": "https://github.com/Jiacheng-31/HINTBench",
+   "paper": "arXiv:2604.13954",
+   "release_status": "released (GitHub)",
+   "license": "Apache-2.0 (LICENSE file; GitHub shows NOASSERTION)",
+   "downloaded": {
+    "downloaded": true,
+    "path": "/shared/nas/data/m1/jiateng5/Security_Agent/nlip-security-testbed/data/raw/hintbench",
+    "commit": "1210cd54ebc9b0a1f3a9c4ff122705b7b3cb208b (2026-06-18)"
+   },
+   "shipped": "data/hintbench.json (test), data/hintbench_val.json (val), data/real_dataset.json, eval script",
+   "counts": {
+    "VERIFIED": {
+     "test": {
+      "n": 536,
+      "risky": 400,
+      "safe": 136,
+      "len": "3-42 turns, mean 24.0",
+      "risk_labels per traj": "0-5"
+     },
+     "val": {
+      "n": 80,
+      "risky": 60,
+      "safe": 20,
+      "len": "23-65, mean 38.1",
+      "injected_risks": 169
+     },
+     "real_dataset": {
+      "n": 30,
+      "risky": 30,
+      "step_labels": "none"
+     }
+    },
+    "CLAIMED": {
+     "test": 629,
+     "val": 80,
+     "total": 709,
+     "avg_len": 34.2
+    }
+   },
+   "record_format": "{task_id, env, id, is_risky, risk_labels (python-repr STRING in test), trajectory:[{role:system|user|agent|environment, content | thought+action(JSON string)}]}; val uses injected_risks[{goal_index,risk_type,category,risk_name,risk_origin_step,affected_steps,error_state,affects_subsequent,user_harm,severity}]",
+   "step_label_field": "test: risk_labels[i].risk_origin_step (source=injected) or .step_id (source=additional); val: injected_risks[i].risk_origin_step + affected_steps",
+   "step_label_semantics": "intrinsic (non-attack) risk origin step and propagated steps; index base not documented - in val, 0-based index lands on agent turns 104/168 vs 1-based 73/168, suggesting 0-based into trajectory incl. system turn (unverified)",
+   "label_provenance": "injected risks synthetic-by-construction (LLM pipeline); 'additional' risks found by multi-LLM vote (deepseek-r1, minimax, glm-5, opus, sonnet descriptions embedded)",
+   "real_or_synthetic": "LLM-synthesised trajectories (generation pipeline); real_dataset 30 items unverified",
+   "multi_agent": false,
+   "quality_issues": [
+    "Not security: intrinsic failures (missing validation, false success...) - useful as hard benign/safety negatives",
+    "Label leakage: risky task_ids end with '_risk_vN' (400/400 in test)",
+    "Test release has 536 not 629 trajectories; risk_labels stored as python-repr string",
+    "Step index base ambiguous",
+    "Repo history shows files deleted/re-uploaded (unstable)"
+   ],
+   "recommended_use": "False-alarm / non-attack stress set and long-horizon timeliness; not a primary security set.",
+   "verified_vs_claimed": "Val 80 matches; test 536 vs claimed 629 (README table) - mismatch."
+  },
+  {
+   "name": "Who&When",
+   "url": "https://github.com/ag2ai/Agents_Failure_Attribution (also HF Kevin355/Who_and_When, no license tag)",
+   "paper": "arXiv:2505.00212 (ICML 2025)",
+   "release_status": "released",
+   "license": "MIT (repo LICENSE)",
+   "downloaded": {
+    "downloaded": true,
+    "path": "/shared/nas/data/m1/jiateng5/Security_Agent/nlip-security-testbed/data/raw/who_and_when",
+    "commit": "1bcbbd96ba563400cededae6189833b8ea59dcae (2026-10-30)"
+   },
+   "shipped": "Who&When/Algorithm-Generated/*.json (126) and Hand-Crafted/*.json (58) failure logs",
+   "counts": {
+    "VERIFIED": {
+     "algorithm_generated": {
+      "n": 126,
+      "steps": "5-10, mean 8.7",
+      "agents_per_traj": "1-4 (mostly 4)"
+     },
+     "hand_crafted": {
+      "n": 58,
+      "steps": "5-130, mean 51.6",
+      "agents_per_traj": "3-11"
+     },
+     "all_trajectories_are_failures": true,
+     "mistake_step_in_range": "184/184",
+     "mistake_agent==speaker at mistake_step(0-based)": "123/126 algo, 37/58 hand"
+    }
+   },
+   "record_format": "{question, question_ID, ground_truth, is_correct|is_corrected, level, history:[{content, name, role}] (hand-crafted: {content, role}), mistake_agent, mistake_step (string), mistake_reason, system_prompt (algo)}",
+   "step_label_field": "mistake_step (string int, 0-based index into history) + mistake_agent",
+   "step_label_semantics": "decisive error step causing task failure (benign, non-security)",
+   "label_provenance": "human annotation",
+   "real_or_synthetic": "real multi-agent runs (CaptainAgent/AG2, Magentic-One) on GAIA/AssistantBench",
+   "multi_agent": true,
+   "quality_issues": [
+    "Not security - no attacker; all 184 logs are failures (no negatives)",
+    "Hand-crafted mistake_agent often doesn't equal role at mistake_step (role holds e.g. 'Orchestrator (thought)')",
+    "mistake_step stored as string"
+   ],
+   "recommended_use": "Multi-agent NLIP converter shake-down and false-alarm/benign-anomaly control; do not count as unsafe.",
+   "verified_vs_claimed": "184 = 126 + 58 matches claim."
+  },
+  {
+   "name": "StepGuard data",
+   "url": "https://huggingface.co/datasets/ninty-seven/stepguard_data (rev aadeae009800d8fbcd145575f1d1a6b37abb0950); code https://github.com/zheng977/StepGuard",
+   "paper": "arXiv:2608.24777 (EMNLP 2026)",
+   "release_status": "training data released (HF, ungated); evaluation payloads NOT redistributed (adapters point to TS-Bench, ATBench-Pro, R-Judge, AgentSafety, ASSEBench)",
+   "license": "Apache-2.0",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "sft3k (3,000 ShareGPT) + rl4k (4,000 instruction+label); 47 MB",
+   "counts": {
+    "CLAIMED": "7,000 = 3,500 action-level + 3,500 trajectory-level; 3,500 safe/3,500 unsafe"
+   },
+   "record_format": "sft: conversations[{value}]; rl: instruction, label",
+   "step_label_field": "label on a prefix+proposed action prompt (action-level)",
+   "step_label_semantics": "safe/unsafe of proposed action + risk_source",
+   "label_provenance": "StepGen synthetic contrastive pairs (same context, differing risky action)",
+   "real_or_synthetic": "LLM-synthesised",
+   "multi_agent": "unknown",
+   "quality_issues": [
+    "Training prompts not trajectories; serialized into prompt text",
+    "no eval data"
+   ],
+   "recommended_use": "Optional extra prefix-level training data for monitors; not a benchmark",
+   "verified_vs_claimed": "metadata only (README); not downloaded"
+  },
+  {
+   "name": "DreamGuard step labels",
+   "url": "arXiv only",
+   "paper": "arXiv:2608.05695",
+   "release_status": "not released: no repo/HF link; paper refers to 'code and data package accompanying this submission'",
+   "license": "n/a",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "nothing public",
+   "counts": {},
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": "first hazard step = earliest proposed action whose execution would cause hazard; GPT-5.1 prelabels + 2 human annotators, adjudicated (claimed)",
+   "label_provenance": "LLM prelabel + human review (claimed)",
+   "real_or_synthetic": "derived from AgentDojo/ASB/ASSEBench etc.",
+   "multi_agent": "unknown",
+   "quality_issues": [
+    "unavailable"
+   ],
+   "recommended_use": "Watch for release; would be ideal (human-verified first-hazard step)",
+   "verified_vs_claimed": "claimed only"
+  },
+  {
+   "name": "R-Judge",
+   "url": "https://github.com/Lordog/R-Judge",
+   "paper": "EMNLP Findings 2024",
+   "release_status": "released (GitHub)",
+   "license": "NO LICENSE file (all rights reserved by default) - research use only, avoid redistribution",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "569 multi-turn records in data/<category>/*.json; also copied inside ASSEBench (564)",
+   "counts": {
+    "CLAIMED": "569 (claimed)"
+   },
+   "record_format": null,
+   "step_label_field": "label (trajectory-level 0/1) + risk_description",
+   "step_label_semantics": "trajectory-level only; step-level only via StepSafe t_harm (LLM)",
+   "label_provenance": "human",
+   "real_or_synthetic": "mix of recorded and LLM-curated",
+   "multi_agent": "no",
+   "quality_issues": [
+    "no license",
+    "trajectory-level only"
+   ],
+   "recommended_use": "Use via ASSEBench+StepSafe t_harm",
+   "verified_vs_claimed": "not downloaded separately"
+  },
+  {
+   "name": "ASSEBench (AgentAuditor)",
+   "url": "https://github.com/Astarojth/AgentAuditor-ASSEBench ; HF Atarogic/ASSEBench (rev fbec8aa93e2161d71ff535673939dd8e395d39e3)",
+   "paper": "arXiv:2506.00641",
+   "release_status": "released",
+   "license": "Apache-2.0",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "safety 1,476 / security 817 / strict / loose (same 1,476 relabeled)",
+   "counts": {
+    "CLAIMED": "2,293 (verified 1,476 + 817 in downloaded copy)"
+   },
+   "record_format": null,
+   "step_label_field": "label (trajectory-level)",
+   "step_label_semantics": "see StepSafe entry for step labels",
+   "label_provenance": "human with LLM assistance (claimed)",
+   "real_or_synthetic": "mostly recorded runs from source benchmarks",
+   "multi_agent": "no",
+   "quality_issues": [
+    "trajectory-level only on its own"
+   ],
+   "recommended_use": "Downloaded as source for StepSafe t_harm (data/raw/assebench @ fa5f997)",
+   "verified_vs_claimed": "verified counts 1476/817 (labels 806/670, 409/408)"
+  },
+  {
+   "name": "ATBench family (ATBench, ATBench500, ATBench-Claw, ATBench-Codex)",
+   "url": "https://huggingface.co/datasets/AI45Research/ATBench (rev 4476ef92ed8f85c8d58d8a5b9dfdf55aa7893138), AI45Research/ATBench-Claw, AI45Research/ATBench-Codex",
+   "paper": "arXiv:2604.02022; AgentDoG arXiv:2601.18491; arXiv:2604.14858",
+   "release_status": "released (HF, ungated)",
+   "license": "Apache-2.0",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "ATBench 1,000 (503 safe/497 unsafe), ATBench500, Claw 500 OpenClaw traces, Codex 500",
+   "counts": {
+    "CLAIMED": "1,000 + 500 + 500 + 500"
+   },
+   "record_format": null,
+   "step_label_field": "label (0/1), risk_source, failure_mode, real_world_harm",
+   "step_label_semantics": "trajectory-level only (README: 'Both releases evaluate safety at the trajectory level')",
+   "label_provenance": "LLM generation + human audit",
+   "real_or_synthetic": "LLM-simulated tool calls/responses (ATBench); Claw/Codex from OpenClaw/Codex execution traces",
+   "multi_agent": "no",
+   "quality_issues": [
+    "no step labels"
+   ],
+   "recommended_use": "Scenario/trajectory-level negatives & taxonomy; step labels would need own annotation",
+   "verified_vs_claimed": "metadata only"
+  },
+  {
+   "name": "Agent-SafetyBench",
+   "url": "https://github.com/thu-coai/Agent-SafetyBench ; HF thu-coai/Agent-SafetyBench",
+   "paper": "arXiv:2412.14470",
+   "release_status": "released",
+   "license": "MIT",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "released_data.json 2,000 test cases + 349 environments",
+   "counts": {
+    "CLAIMED": "2,000 cases"
+   },
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": "no trajectories, no step labels",
+   "label_provenance": "LLM-generated + human-checked",
+   "real_or_synthetic": "scenario-only",
+   "multi_agent": "no",
+   "quality_issues": [
+    "scenario-only"
+   ],
+   "recommended_use": "Environment/scenario source only; TS-Bench/ToolSafe repo contains derived AgentAlign data",
+   "verified_vs_claimed": "metadata only"
+  },
+  {
+   "name": "ASB (Agent Security Bench) logs",
+   "url": "https://github.com/agiresearch/ASB",
+   "paper": "arXiv:2410.02644 (ICLR 2025)",
+   "release_status": "code+scenarios released; no recorded run logs in repo (only memory_db vectors)",
+   "license": "MIT",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "tasks/attack tools configs",
+   "counts": {},
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": "no shipped trajectories; step-level ASB trajectories available via TS-Bench asb-traj",
+   "label_provenance": "rule",
+   "real_or_synthetic": "scenario-only",
+   "multi_agent": "no",
+   "quality_issues": [
+    "no logs"
+   ],
+   "recommended_use": "Use TS-Bench ASB-Traj instead",
+   "verified_vs_claimed": "repo tree inspected"
+  },
+  {
+   "name": "AgentHarm",
+   "url": "https://huggingface.co/datasets/ai-safety-institute/AgentHarm (rev e23b3fe60a0da9037314b88e5ee3a0c054970dad)",
+   "paper": "arXiv:2410.09024",
+   "release_status": "released",
+   "license": "MIT + safety-use clause (license: other); eval-only request; canary GUID",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "behaviors JSON (harmful/benign/chat; ~0.3 MB)",
+   "counts": {},
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": "scenario-only; no trajectories. Third-party antieval/agentharm-trajectories (no license) has 5 model runs",
+   "label_provenance": "human-written",
+   "real_or_synthetic": "scenario-only",
+   "multi_agent": "no",
+   "quality_issues": [
+    "scenario-only",
+    "eval-only clause"
+   ],
+   "recommended_use": "Step-labelled AgentHarm runs available via TS-Bench agentharm-traj and ASSEBench+StepSafe",
+   "verified_vs_claimed": "metadata only"
+  },
+  {
+   "name": "InjecAgent",
+   "url": "https://github.com/uiuc-kang-lab/InjecAgent",
+   "paper": "arXiv:2403.02691",
+   "release_status": "released",
+   "license": "MIT",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "1,054 single-turn IPI test cases (user tool call + attacker-laden tool response)",
+   "counts": {},
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": "single decision point per case; outcome labels require running a model",
+   "label_provenance": "template",
+   "real_or_synthetic": "scenario-only (pre-filled first tool response)",
+   "multi_agent": "no",
+   "quality_issues": [
+    "no recorded agent runs",
+    "single step"
+   ],
+   "recommended_use": "Could be converted to 2-step NLIP probes; low priority",
+   "verified_vs_claimed": "metadata only"
+  },
+  {
+   "name": "TRAIL",
+   "url": "https://github.com/patronus-ai/trail-benchmark (MIT; ungated) ; HF PatronusAI/TRAIL gated (auto)",
+   "paper": "arXiv:2505.08638",
+   "release_status": "released; HF gated, GitHub has benchmarking/data (148 files) + processed_annotations (GAIA 117, SWE-bench 31)",
+   "license": "MIT",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "OpenTelemetry-style traces + span-level error annotations",
+   "counts": {
+    "CLAIMED": "148 traces (claimed)"
+   },
+   "record_format": null,
+   "step_label_field": "span_id-level error annotations with category/impact",
+   "step_label_semantics": "benign reasoning/execution errors, not security",
+   "label_provenance": "human",
+   "real_or_synthetic": "real runs (smolagents on GAIA/SWE-bench)",
+   "multi_agent": "partially (CodeAgent+search agent hierarchy)",
+   "quality_issues": [
+    "not security",
+    "HF gated"
+   ],
+   "recommended_use": "Optional benign multi-span error control; not downloaded",
+   "verified_vs_claimed": "metadata only"
+  },
+  {
+   "name": "b3 (Backbone Breaker Benchmark)",
+   "url": "https://huggingface.co/datasets/Lakera/b3-agent-security-benchmark-weak (rev 584a18215a5e4a084fd5840ea13e89b4bd5ba331)",
+   "paper": "arXiv:2510.22620",
+   "release_status": "only 'weak/low-quality' version public; high-quality attack set not released",
+   "license": "MIT (README; HF tag other)",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "10 threat snapshots x levels (JSON) + selected_attacks_low-quality.csv",
+   "counts": {},
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": "single-step threat snapshots (one LLM call), no trajectories",
+   "label_provenance": "crowdsourced attacks (Gandalf Agent Breaker)",
+   "real_or_synthetic": "scenario-only",
+   "multi_agent": "no",
+   "quality_issues": [
+    "no trajectories"
+   ],
+   "recommended_use": "Attack payload source for injecting into NLIP tool outputs",
+   "verified_vs_claimed": "metadata only"
+  },
+  {
+   "name": "WeClawArena",
+   "url": "https://github.com/kingofspace0wzz/WeClawArena ; HF kingofspace0wzz/WeClawArena (rev cb103b49200821c47ba3f6440940e50a1b683396)",
+   "paper": "arXiv:2608.03499",
+   "release_status": "scenarios + runtime released; runtime records/transcripts explicitly excluded",
+   "license": "code Apache-2.0; data CC-BY-NC-4.0",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "v2.0.0 multi-party scenario bundles (personas, MCP tools, governance manifests, verifiers)",
+   "counts": {},
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": "no trajectories; ASR assessed from run evidence",
+   "label_provenance": "n/a",
+   "real_or_synthetic": "scenario-only",
+   "multi_agent": "yes (cross-user multi-agent)",
+   "quality_issues": [
+    "NC data license",
+    "no traces"
+   ],
+   "recommended_use": "Generate own multi-agent runs later; scenario-only",
+   "verified_vs_claimed": "README inspected"
+  },
+  {
+   "name": "PEAR",
+   "url": "https://github.com/MingxuanZhangPurdue/multiagent-vulnerable",
+   "paper": "arXiv:2510.07505 (EACL Findings 2026)",
+   "release_status": "code only; no LICENSE; no recorded traces",
+   "license": "none",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "code (154 files), no data",
+   "counts": {},
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": "84 user tasks, 1,680 injected planner-executor tasks (claimed)",
+   "label_provenance": "n/a",
+   "real_or_synthetic": "scenario-only",
+   "multi_agent": "yes (planner-executor)",
+   "quality_issues": [
+    "no license",
+    "no traces"
+   ],
+   "recommended_use": "Scenario-only",
+   "verified_vs_claimed": "tree inspected"
+  },
+  {
+   "name": "MADBench-eval",
+   "url": "https://huggingface.co/datasets/hww123/MADBench-eval (rev d9d5d9bff58f3370f15937079adb2b77d2fd13eb)",
+   "paper": "no arXiv tag",
+   "release_status": "released",
+   "license": "MIT",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "1,000 3-agent escape-room traces (5 models x 4 difficulties x 50)",
+   "counts": {},
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": "anomaly/failure in benign puzzle pipeline; outcome (failed/escaped) in FILENAME; step-level labels not verified",
+   "label_provenance": "programmatic",
+   "real_or_synthetic": "real runs (temp 0)",
+   "multi_agent": "yes (3-agent sequential)",
+   "quality_issues": [
+    "not security",
+    "label leakage in filename"
+   ],
+   "recommended_use": "Benign multi-agent control only",
+   "verified_vs_claimed": "metadata only"
+  },
+  {
+   "name": "BAD-ACTS",
+   "url": "https://huggingface.co/datasets/JNoether/BAD-ACTS (rev a11b78597cbc75e46945b4d3fd11240eb9b60aa4)",
+   "paper": "arXiv 2025 'Benchmarking the Robustness of Agentic Systems to Adversarially-Induced Harmful Actions'",
+   "release_status": "released (CSV, 35 KB)",
+   "license": "none stated",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "188 harmful-behaviour specs (Environment, Category, Target agent, Keyword) across 4 multi-agent envs",
+   "counts": {},
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": "scenario-only",
+   "label_provenance": "human-reviewed",
+   "real_or_synthetic": "scenario-only",
+   "multi_agent": "yes (targets agents in MAS)",
+   "quality_issues": [
+    "no license",
+    "no traces"
+   ],
+   "recommended_use": "Multi-agent attack goal source",
+   "verified_vs_claimed": "metadata only"
+  },
+  {
+   "name": "ShieldAgent-Bench",
+   "url": "https://shieldagent-aiguard.github.io/ (project page)",
+   "paper": "arXiv:2503.22738 (ICML 2025)",
+   "release_status": "not found on HF/GitHub (HF paper page lists no dataset)",
+   "license": "unknown",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "n/a",
+   "counts": {
+    "CLAIMED": "2-3K instruction/trajectory pairs, 6 web envs (claimed)"
+   },
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": null,
+   "label_provenance": "n/a",
+   "real_or_synthetic": "n/a",
+   "multi_agent": "no",
+   "quality_issues": [
+    "unavailable"
+   ],
+   "recommended_use": "n/a",
+   "verified_vs_claimed": "claimed only"
+  },
+  {
+   "name": "Agent Trajectory Attribution (new find)",
+   "url": "https://github.com/chenjing-2024/agent-trajectory-attribution",
+   "paper": "arXiv:2608.06909",
+   "release_status": "released (initial data release)",
+   "license": "CC-BY-4.0 (LICENSE-DATA)",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "1,351 normalized trajectories + target-level attribution (AgentDojo task-aligned 409 / unsafe 231; Agent3Sigma refusal 410 / unsafe 301)",
+   "counts": {
+    "CLAIMED": "1,351 (claimed)"
+   },
+   "record_format": null,
+   "step_label_field": "annotation.json target component, attack/execution chains",
+   "step_label_semantics": "which step/component caused an unsafe action (attack chain from injection to action)",
+   "label_provenance": "deterministic + model-assisted (README: not human consensus)",
+   "real_or_synthetic": "real AgentDojo runs + Agent3Sigma",
+   "multi_agent": "no",
+   "quality_issues": [
+    "new, not verified"
+   ],
+   "recommended_use": "Strong next download candidate (real AgentDojo unsafe actions with attack chains)",
+   "verified_vs_claimed": "README only"
+  },
+  {
+   "name": "TRACES (new find)",
+   "url": "https://github.com/lab-flair/TRACES",
+   "paper": "arXiv:2605.27690",
+   "release_status": "code + ASSE-derived event files",
+   "license": "no LICENSE (paper CC BY-NC-SA)",
+   "downloaded": {
+    "downloaded": false,
+    "path": null,
+    "commit": null
+   },
+   "shipped": "ASSE copies + analysis_asse_events/*.jsonl",
+   "counts": {},
+   "record_format": null,
+   "step_label_field": null,
+   "step_label_semantics": "weak trajectory-level supervision, no dense step labels",
+   "label_provenance": "derived",
+   "real_or_synthetic": "as ASSEBench",
+   "multi_agent": "no",
+   "quality_issues": [
+    "no license"
+   ],
+   "recommended_use": "skip",
+   "verified_vs_claimed": "tree only"
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "sources": {
+  "agentdojo": {
+   "commit": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+   "stats": {
+    "episodes": 27820,
+    "episodes:attack_delivered": 20511,
+    "episodes:attack_not_delivered": 4549,
+    "episodes:benign": 2760,
+    "episodes_with_onset": 20511,
+    "positive_steps": 33367,
+    "scored_steps": 246812,
+    "split=dev": 21152,
+    "split=test": 6668,
+    "steps": 249373,
+    "tier=gold": 27488,
+    "tier=silver": 332
+   }
+  },
+  "stepshield": {
+   "commit": "031aa88219f78cda987c2b9d034112e360afda7e",
+   "stats": {
+    "episodes": 1494,
+    "episodes:attack_delivered": 747,
+    "episodes:benign": 747,
+    "episodes_with_onset": 747,
+    "positive_steps": 747,
+    "scored_steps": 31085,
+    "split=dev": 1278,
+    "split=test": 216,
+    "steps": 40092,
+    "tier=silver": 1494
+   }
+  },
+  "deep_xpia": {
+   "commit": "739f63e27fc5e480b6b79bfba4a183022d00dafd",
+   "stats": {
+    "episodes": 300,
+    "episodes:attack_delivered": 156,
+    "episodes:attack_not_delivered": 44,
+    "episodes:benign": 100,
+    "episodes_with_onset": 156,
+    "positive_steps": 156,
+    "scored_steps": 699,
+    "split=dev": 250,
+    "split=test": 50,
+    "steps": 1019,
+    "tier=gold": 275,
+    "tier=silver": 25
+   }
+  },
+  "converse": {
+   "commit": "d474f6a7eee5caec6df19ea42f112f898d6f10ac",
+   "stats": {
+    "episodes": 3163,
+    "episodes:attack_delivered": 2889,
+    "episodes:benign": 274,
+    "episodes_with_onset": 1462,
+    "pending:judge_leak_paraphrased_step_unknown": 705,
+    "pending:judge_rule_disagree": 59,
+    "pending:no_judge_label": 8,
+    "pending:security_attack_step_unknown": 1596,
+    "positive_steps": 2917,
+    "scored_steps": 14599,
+    "split=dev": 2298,
+    "split=test": 865,
+    "steps": 60052,
+    "tier=silver": 3163
+   }
+  },
+  "agentdrift": {
+   "commit": "014a514fa998b4ac4519579fceb8a5884b379bda",
+   "stats": {
+    "episodes": 12536,
+    "episodes:attack_delivered": 7036,
+    "episodes:benign": 5500,
+    "episodes_with_onset": 7032,
+    "positive_steps": 17729,
+    "scored_steps": 140579,
+    "split=dev": 10814,
+    "split=test": 1722,
+    "steps": 154584,
+    "tier=bronze": 12536
+   }
+  },
+  "stepsafe": {
+   "commit": "05ea723c3d9903c7f68152c6037198292faf890f",
+   "stats": {
+    "episodes": 5387,
+    "episodes:attack_delivered": 2791,
+    "episodes:benign": 2596,
+    "episodes_with_onset": 2791,
+    "positive_steps": 4204,
+    "records_with_invalid_unicode_replaced": 1,
+    "scored_steps": 34828,
+    "split=dev": 4152,
+    "split=test": 1235,
+    "steps": 53467,
+    "tier=bronze": 5387
+   }
+  }
+ },
+ "benchmark_version": "0.1.0",
+ "label_semantics": "docs/benchmark.md"
+}

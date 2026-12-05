@@ -1,0 +1,46 @@
+# Virtual environments & caches
+.venv/
+venv/
+.pydeps/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.claude/
+
+# Upstream raw clones (regenerable via scripts/fetch_sources.sh; vendored nlip_* packages are kept)
+data/raw/
+third_party/*
+!third_party/nlip_sdk/
+!third_party/nlip_server/
+!third_party/nlip_spec/
+
+# Regenerable >100 MB intermediate / training splits & model weights
+data/canonical/*.jsonl
+data/nlip/
+data/annotations/
+data/jev/*.jsonl
+data/qwen_sft/*.jsonl
+data/benchmark/v0/inputs/
+data/benchmark/v0/labels/
+data/benchmark/v0/pending/
+data/benchmark/v0/streams/core/dev.*
+data/benchmark/v0/streams/bronze/dev.*
+data/benchmark/v0/streams/stress_pad*/
+data/*.log
+models/**/*.safetensors
+models/**/*.bin
+models/**/*.pt
+
+# Scratch & transient build artifacts
+build/
+demo/out/
+paper/build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.zip

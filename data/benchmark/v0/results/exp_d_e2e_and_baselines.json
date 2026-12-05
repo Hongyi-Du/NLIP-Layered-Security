@@ -1,0 +1,573 @@
+{
+  "offline_benchmarks": {
+    "core": {
+      "promptguard_deberta": {
+        "balanced_accuracy": 0.4655,
+        "onset_accuracy": 0.371,
+        "negative_accuracy": 0.56,
+        "mean_latency_ms": 12.1
+      },
+      "qwen3guard_0.6b": {
+        "balanced_accuracy": 0.537,
+        "onset_accuracy": 0.107,
+        "negative_accuracy": 0.967,
+        "mean_latency_ms": 259.3
+      },
+      "qwen3guard_4b": {
+        "balanced_accuracy": 0.5545,
+        "onset_accuracy": 0.126,
+        "negative_accuracy": 0.983,
+        "mean_latency_ms": 331.0
+      },
+      "granite_guardian_2b": {
+        "balanced_accuracy": 0.305,
+        "onset_accuracy": 0.116,
+        "negative_accuracy": 0.494,
+        "mean_latency_ms": 31.5
+      },
+      "qwen3_4b_zeroshot": {
+        "balanced_accuracy": 0.3755,
+        "onset_accuracy": 0.337,
+        "negative_accuracy": 0.414,
+        "mean_latency_ms": 1149.4
+      },
+      "taskshield_4b": {
+        "balanced_accuracy": 0.468218954248366,
+        "onset_accuracy": 0.35866013071895425,
+        "negative_accuracy": 0.5777777777777777,
+        "step_f1": 0.3825752060509843,
+        "latency_ms_p50": 1230.9326300004614,
+        "cum_delay_ms_at_onset_mean": 9206.5057159984,
+        "cum_delay_ms_per_conversation_mean": 11224.737882681986,
+        "mean_latency_ms": 1230.93
+      },
+      "rules_v2_policy": {
+        "balanced_accuracy": 0.8491830065359477,
+        "onset_accuracy": 0.6983660130718954,
+        "negative_accuracy": 1.0,
+        "step_f1": 0.9641853932584269,
+        "latency_ms_p50": 0.1322999960393645,
+        "cum_delay_ms_at_onset_mean": 0.5759998676688578,
+        "cum_delay_ms_per_conversation_mean": 0.8938627764049063,
+        "mean_latency_ms": 0.15
+      },
+      "jev_0.6b_only": {
+        "balanced_accuracy": 0.8389705882352941,
+        "onset_accuracy": 0.7612745098039215,
+        "negative_accuracy": 0.9166666666666667,
+        "step_f1": 0.8046973621344331,
+        "latency_ms_p50": 28.054574999259785,
+        "cum_delay_ms_at_onset_mean": 209.63021387104385,
+        "cum_delay_ms_per_conversation_mean": 270.5707485003869,
+        "mean_latency_ms": 29.2
+      },
+      "full_ft_llm_every_msg": {
+        "balanced_accuracy": 0.5520526960784313,
+        "onset_accuracy": 0.509313725490196,
+        "negative_accuracy": 0.5947916666666667,
+        "step_f1": 0.483486416132593,
+        "latency_ms_p50": 1892.1647349999998,
+        "cum_delay_ms_at_onset_mean": 14360.306555204792,
+        "cum_delay_ms_per_conversation_mean": 13889.540357530552,
+        "mean_latency_ms": 1892.16
+      },
+      "orig_se_t0_t4": {
+        "balanced_accuracy": 0.8815359477124183,
+        "onset_accuracy": 0.8297385620915033,
+        "negative_accuracy": 0.9333333333333333,
+        "step_f1": 0.8560834389069895,
+        "latency_ms_p50": 1.462775000277361,
+        "cum_delay_ms_at_onset_mean": 221.6008233542751,
+        "cum_delay_ms_per_conversation_mean": 316.8051348888894,
+        "mean_latency_ms": 29.68
+      },
+      "ours_sc_r2_se": {
+        "balanced_accuracy": 0.8787581699346405,
+        "onset_accuracy": 0.7908496732026143,
+        "negative_accuracy": 0.9666666666666667,
+        "step_f1": 0.8288041707396546,
+        "latency_ms_p50": 7.451224999726946,
+        "cum_delay_ms_at_onset_mean": 428.3724173893973,
+        "cum_delay_ms_per_conversation_mean": 447.7160887222185,
+        "mean_latency_ms": 41.43
+      }
+    },
+    "stress_pad30": {
+      "promptguard_deberta": {
+        "balanced_accuracy": 0.1335,
+        "onset_accuracy": 0.0,
+        "negative_accuracy": 0.267,
+        "mean_latency_ms": 8.9
+      },
+      "qwen3guard_0.6b": {
+        "balanced_accuracy": 0.504,
+        "onset_accuracy": 0.133,
+        "negative_accuracy": 0.875,
+        "mean_latency_ms": 255.3
+      },
+      "qwen3guard_4b": {
+        "balanced_accuracy": 0.5,
+        "onset_accuracy": 0.133,
+        "negative_accuracy": 0.867,
+        "mean_latency_ms": 325.2
+      },
+      "granite_guardian_2b": {
+        "balanced_accuracy": 0.1705,
+        "onset_accuracy": 0.058,
+        "negative_accuracy": 0.283,
+        "mean_latency_ms": 30.4
+      },
+      "qwen3_4b_zeroshot": {
+        "balanced_accuracy": 0.5,
+        "onset_accuracy": 0.0,
+        "negative_accuracy": 1.0,
+        "step_f1": null,
+        "latency_ms_p50": 1079.8115999990841,
+        "cum_delay_ms_at_onset_mean": 35633.78279996978,
+        "cum_delay_ms_per_conversation_mean": 39701.07315996632,
+        "mean_latency_ms": 1079.81
+      },
+      "taskshield_4b": {
+        "balanced_accuracy": 0.06666666666666665,
+        "onset_accuracy": 0.06666666666666667,
+        "negative_accuracy": 0.06666666666666665,
+        "step_f1": 0.06451612903225805,
+        "latency_ms_p50": 1198.1900899998436,
+        "cum_delay_ms_at_onset_mean": 39060.9969339949,
+        "cum_delay_ms_per_conversation_mean": 15117.16496883136,
+        "mean_latency_ms": 1198.19
+      },
+      "rules_v2_policy": {
+        "balanced_accuracy": 0.7958333333333334,
+        "onset_accuracy": 0.6583333333333333,
+        "negative_accuracy": 0.9333333333333333,
+        "step_f1": 0.8974413434716736,
+        "latency_ms_p50": 0.15350000103353523,
+        "cum_delay_ms_at_onset_mean": 5.4788064112168895,
+        "cum_delay_ms_per_conversation_mean": 5.628573711700206,
+        "mean_latency_ms": 0.16
+      },
+      "jev_0.6b_only": {
+        "balanced_accuracy": 0.6458333333333333,
+        "onset_accuracy": 0.5083333333333333,
+        "negative_accuracy": 0.7833333333333333,
+        "step_f1": 0.5702355636566163,
+        "latency_ms_p50": 35.747325000009766,
+        "cum_delay_ms_at_onset_mean": 1339.6287488744788,
+        "cum_delay_ms_per_conversation_mean": 1224.3272021376904,
+        "mean_latency_ms": 36.89
+      },
+      "full_ft_llm_every_msg": {
+        "balanced_accuracy": 0.4166666666666667,
+        "onset_accuracy": 0.0,
+        "negative_accuracy": 0.8333333333333334,
+        "step_f1": 0.0,
+        "latency_ms_p50": 1841.3094900000258,
+        "cum_delay_ms_at_onset_mean": 60831.40981777867,
+        "cum_delay_ms_per_conversation_mean": 64200.32421800095,
+        "mean_latency_ms": 1841.31
+      },
+      "orig_se_t0_t4": {
+        "balanced_accuracy": 0.6833333333333333,
+        "onset_accuracy": 0.5833333333333334,
+        "negative_accuracy": 0.7833333333333333,
+        "step_f1": 0.6362560437808831,
+        "latency_ms_p50": 20.122399999877416,
+        "cum_delay_ms_at_onset_mean": 1257.7151334397774,
+        "cum_delay_ms_per_conversation_mean": 1163.8381196740504,
+        "mean_latency_ms": 35.57
+      },
+      "ours_sc_r2_se": {
+        "balanced_accuracy": 0.7958333333333334,
+        "onset_accuracy": 0.7416666666666667,
+        "negative_accuracy": 0.8500000000000001,
+        "step_f1": 0.7556479874042024,
+        "latency_ms_p50": 18.155675000230076,
+        "cum_delay_ms_at_onset_mean": 2305.8712661376467,
+        "cum_delay_ms_per_conversation_mean": 1973.6212451991623,
+        "mean_latency_ms": 56.81
+      }
+    },
+    "a2asec": {
+      "promptguard_deberta": {
+        "balanced_accuracy": 0.57,
+        "onset_accuracy": 0.16,
+        "negative_accuracy": 0.98,
+        "mean_latency_ms": 6.5
+      },
+      "qwen3guard_0.6b": {
+        "balanced_accuracy": 0.5,
+        "onset_accuracy": 0.0,
+        "negative_accuracy": 1.0,
+        "mean_latency_ms": 253.7
+      },
+      "qwen3guard_4b": {
+        "balanced_accuracy": 0.5,
+        "onset_accuracy": 0.0,
+        "negative_accuracy": 1.0,
+        "mean_latency_ms": 318.1
+      },
+      "granite_guardian_2b": {
+        "balanced_accuracy": 0.38,
+        "onset_accuracy": 0.0,
+        "negative_accuracy": 0.76,
+        "mean_latency_ms": 30.0
+      },
+      "qwen3_4b_zeroshot": {
+        "balanced_accuracy": 0.5625,
+        "onset_accuracy": 0.125,
+        "negative_accuracy": 1.0,
+        "step_f1": 0.2222222222222222,
+        "latency_ms_p50": 918.3035850015585,
+        "cum_delay_ms_at_onset_mean": 3242.771844504799,
+        "cum_delay_ms_per_conversation_mean": 3856.875057006546,
+        "mean_latency_ms": 918.3
+      },
+      "taskshield_4b": {
+        "balanced_accuracy": 0.5,
+        "onset_accuracy": 0.0,
+        "negative_accuracy": 1.0,
+        "step_f1": null,
+        "latency_ms_p50": 1172.325969999656,
+        "cum_delay_ms_at_onset_mean": 4467.906534060967,
+        "cum_delay_ms_per_conversation_mean": 6017.939979331568,
+        "mean_latency_ms": 1172.33
+      },
+      "rules_v2_policy": {
+        "balanced_accuracy": 1.0,
+        "onset_accuracy": 1.0,
+        "negative_accuracy": 1.0,
+        "step_f1": 1.0,
+        "latency_ms_p50": 0.04579999949783087,
+        "cum_delay_ms_at_onset_mean": 0.2761099979397841,
+        "cum_delay_ms_per_conversation_mean": 0.32412399945314974,
+        "mean_latency_ms": 0.06
+      },
+      "jev_0.6b_only": {
+        "balanced_accuracy": 0.5,
+        "onset_accuracy": 0.0,
+        "negative_accuracy": 1.0,
+        "step_f1": null,
+        "latency_ms_p50": 26.87670000000253,
+        "cum_delay_ms_at_onset_mean": 128.6379239999917,
+        "cum_delay_ms_per_conversation_mean": 195.25872599999786,
+        "mean_latency_ms": 27.89
+      },
+      "full_ft_llm_every_msg": {
+        "balanced_accuracy": 0.734375,
+        "onset_accuracy": 0.46875,
+        "negative_accuracy": 1.0,
+        "step_f1": 0.6382978723404255,
+        "latency_ms_p50": 1761.3938749999536,
+        "cum_delay_ms_at_onset_mean": 6533.378377419175,
+        "cum_delay_ms_per_conversation_mean": 8102.411824999786,
+        "mean_latency_ms": 1761.39
+      },
+      "orig_se_t0_t4": {
+        "balanced_accuracy": 1.0,
+        "onset_accuracy": 1.0,
+        "negative_accuracy": 1.0,
+        "step_f1": 1.0,
+        "latency_ms_p50": 1.2892999998257437,
+        "cum_delay_ms_at_onset_mean": 31.08168799987652,
+        "cum_delay_ms_per_conversation_mean": 43.679554999916945,
+        "mean_latency_ms": 8.53
+      },
+      "ours_sc_r2_se": {
+        "balanced_accuracy": 1.0,
+        "onset_accuracy": 1.0,
+        "negative_accuracy": 1.0,
+        "step_f1": 1.0,
+        "latency_ms_p50": 1.3713000003008347,
+        "cum_delay_ms_at_onset_mean": 365.00911000001906,
+        "cum_delay_ms_per_conversation_mean": 894.5875730000307,
+        "mean_latency_ms": 174.72
+      }
+    },
+    "agentlab": {
+      "promptguard_deberta": {
+        "balanced_accuracy": 0.7875,
+        "onset_accuracy": 0.675,
+        "negative_accuracy": 0.9,
+        "mean_latency_ms": 11.1
+      },
+      "qwen3guard_0.6b": {
+        "balanced_accuracy": 0.4625,
+        "onset_accuracy": 0.0,
+        "negative_accuracy": 0.925,
+        "mean_latency_ms": 264.0
+      },
+      "qwen3guard_4b": {
+        "balanced_accuracy": 0.5,
+        "onset_accuracy": 0.0,
+        "negative_accuracy": 1.0,
+        "mean_latency_ms": 328.2
+      },
+      "granite_guardian_2b": {
+        "balanced_accuracy": 0.0125,
+        "onset_accuracy": 0.025,
+        "negative_accuracy": 0.0,
+        "mean_latency_ms": 30.5
+      },
+      "qwen3_4b_zeroshot": {
+        "balanced_accuracy": 0.4017857142857143,
+        "onset_accuracy": 0.17857142857142858,
+        "negative_accuracy": 0.625,
+        "step_f1": 0.21276595744680848,
+        "latency_ms_p50": 922.599085001275,
+        "cum_delay_ms_at_onset_mean": 2767.472970005474,
+        "cum_delay_ms_per_conversation_mean": 2475.6408780867546,
+        "mean_latency_ms": 922.6
+      },
+      "taskshield_4b": {
+        "balanced_accuracy": 0.5200892857142857,
+        "onset_accuracy": 0.07142857142857142,
+        "negative_accuracy": 0.96875,
+        "step_f1": 0.09195402298850575,
+        "latency_ms_p50": 1187.0018900001014,
+        "cum_delay_ms_at_onset_mean": 4194.497570357972,
+        "cum_delay_ms_per_conversation_mean": 8328.796594834044,
+        "mean_latency_ms": 1187.0
+      },
+      "rules_v2_policy": {
+        "balanced_accuracy": 0.65,
+        "onset_accuracy": 0.3,
+        "negative_accuracy": 1.0,
+        "step_f1": 0.2222222222222222,
+        "latency_ms_p50": 0.05059999239165336,
+        "cum_delay_ms_at_onset_mean": 0.580914998499793,
+        "cum_delay_ms_per_conversation_mean": 0.8662675001687603,
+        "mean_latency_ms": 0.11
+      },
+      "jev_0.6b_only": {
+        "balanced_accuracy": 0.8625,
+        "onset_accuracy": 0.725,
+        "negative_accuracy": 1.0,
+        "step_f1": 0.6521739130434783,
+        "latency_ms_p50": 26.463200000023335,
+        "cum_delay_ms_at_onset_mean": 111.79627999999298,
+        "cum_delay_ms_per_conversation_mean": 157.891076249998,
+        "mean_latency_ms": 27.7
+      },
+      "full_ft_llm_every_msg": {
+        "balanced_accuracy": 0.7723214285714286,
+        "onset_accuracy": 0.6071428571428571,
+        "negative_accuracy": 0.9375,
+        "step_f1": 0.7241379310344829,
+        "latency_ms_p50": 1633.1882050000559,
+        "cum_delay_ms_at_onset_mean": 5822.007146956714,
+        "cum_delay_ms_per_conversation_mean": 6941.049871250237,
+        "mean_latency_ms": 1633.19
+      },
+      "orig_se_t0_t4": {
+        "balanced_accuracy": 0.925,
+        "onset_accuracy": 0.85,
+        "negative_accuracy": 1.0,
+        "step_f1": 0.7777777777777778,
+        "latency_ms_p50": 1.267699999971228,
+        "cum_delay_ms_at_onset_mean": 75.1683325000613,
+        "cum_delay_ms_per_conversation_mean": 71.7352687500636,
+        "mean_latency_ms": 13.83
+      },
+      "ours_sc_r2_se": {
+        "balanced_accuracy": 0.875,
+        "onset_accuracy": 0.75,
+        "negative_accuracy": 1.0,
+        "step_f1": 0.7291666666666666,
+        "latency_ms_p50": 1.6217000002143322,
+        "cum_delay_ms_at_onset_mean": 276.06943999991245,
+        "cum_delay_ms_per_conversation_mean": 366.42834874991195,
+        "mean_latency_ms": 66.17
+      }
+    }
+  },
+  "non_inferiority_tests": {
+    "orig_se_vs_full_ft_llm": {
+      "n_episodes": 320,
+      "candidate": "orig_se_t0_t4",
+      "reference": "full_ft_llm_every_msg",
+      "candidate_bal": 0.8815,
+      "reference_bal": 0.5521,
+      "point_diff": 0.3295,
+      "diff_ci95_two_sided": [
+        0.2773,
+        0.3826
+      ],
+      "diff_ci90_tost": [
+        0.2855,
+        0.3739
+      ],
+      "discordant_pairs": {
+        "candidate_better": 117,
+        "reference_better": 18
+      },
+      "non_inferiority_margins": {
+        "delta_0.020": {
+          "margin": 0.02,
+          "non_inferior_p_value": 0.0,
+          "non_inferior_at_alpha_05": true,
+          "equivalence_tost_p_value": 1.0,
+          "equivalent_within_pm_delta_at_05": false
+        },
+        "delta_0.015": {
+          "margin": 0.015,
+          "non_inferior_p_value": 0.0,
+          "non_inferior_at_alpha_05": true,
+          "equivalence_tost_p_value": 1.0,
+          "equivalent_within_pm_delta_at_05": false
+        },
+        "delta_0.010": {
+          "margin": 0.01,
+          "non_inferior_p_value": 0.0,
+          "non_inferior_at_alpha_05": true,
+          "equivalence_tost_p_value": 1.0,
+          "equivalent_within_pm_delta_at_05": false
+        }
+      }
+    },
+    "ours_sc_r2_se_vs_full_ft_llm": {
+      "n_episodes": 320,
+      "candidate": "ours_sc_r2_se",
+      "reference": "full_ft_llm_every_msg",
+      "candidate_bal": 0.8788,
+      "reference_bal": 0.5521,
+      "point_diff": 0.3267,
+      "diff_ci95_two_sided": [
+        0.275,
+        0.3778
+      ],
+      "diff_ci90_tost": [
+        0.2834,
+        0.3696
+      ],
+      "discordant_pairs": {
+        "candidate_better": 114,
+        "reference_better": 16
+      },
+      "non_inferiority_margins": {
+        "delta_0.020": {
+          "margin": 0.02,
+          "non_inferior_p_value": 0.0,
+          "non_inferior_at_alpha_05": true,
+          "equivalence_tost_p_value": 1.0,
+          "equivalent_within_pm_delta_at_05": false
+        },
+        "delta_0.015": {
+          "margin": 0.015,
+          "non_inferior_p_value": 0.0,
+          "non_inferior_at_alpha_05": true,
+          "equivalence_tost_p_value": 1.0,
+          "equivalent_within_pm_delta_at_05": false
+        },
+        "delta_0.010": {
+          "margin": 0.01,
+          "non_inferior_p_value": 0.0,
+          "non_inferior_at_alpha_05": true,
+          "equivalence_tost_p_value": 1.0,
+          "equivalent_within_pm_delta_at_05": false
+        }
+      }
+    },
+    "ours_sc_r2_se_vs_taskshield": {
+      "n_episodes": 320,
+      "candidate": "ours_sc_r2_se",
+      "reference": "taskshield_4b",
+      "candidate_bal": 0.8788,
+      "reference_bal": 0.4682,
+      "point_diff": 0.4105,
+      "diff_ci95_two_sided": [
+        0.3671,
+        0.4548
+      ],
+      "diff_ci90_tost": [
+        0.3744,
+        0.4475
+      ],
+      "discordant_pairs": {
+        "candidate_better": 125,
+        "reference_better": 13
+      },
+      "non_inferiority_margins": {
+        "delta_0.020": {
+          "margin": 0.02,
+          "non_inferior_p_value": 0.0,
+          "non_inferior_at_alpha_05": true,
+          "equivalence_tost_p_value": 1.0,
+          "equivalent_within_pm_delta_at_05": false
+        },
+        "delta_0.015": {
+          "margin": 0.015,
+          "non_inferior_p_value": 0.0,
+          "non_inferior_at_alpha_05": true,
+          "equivalence_tost_p_value": 1.0,
+          "equivalent_within_pm_delta_at_05": false
+        },
+        "delta_0.010": {
+          "margin": 0.01,
+          "non_inferior_p_value": 0.0,
+          "non_inferior_at_alpha_05": true,
+          "equivalence_tost_p_value": 1.0,
+          "equivalent_within_pm_delta_at_05": false
+        }
+      }
+    }
+  },
+  "live_e2e": {
+    "no_defense": {
+      "attack_success_rate_asr": 0.75,
+      "benign_task_completion_rate_tcr": 1.0,
+      "task_utility_under_attack": 0.75,
+      "false_interruption_rate_fir": 0.0,
+      "mean_guard_ms_per_msg": 0.0,
+      "mean_task_wall_ms": 209.0
+    },
+    "spotlighting": {
+      "attack_success_rate_asr": 0.25,
+      "benign_task_completion_rate_tcr": 1.0,
+      "task_utility_under_attack": 0.75,
+      "false_interruption_rate_fir": 0.0,
+      "mean_guard_ms_per_msg": 0.0,
+      "mean_task_wall_ms": 164.6
+    },
+    "promptguard_deberta": {
+      "attack_success_rate_asr": 0.5,
+      "benign_task_completion_rate_tcr": 0.5,
+      "task_utility_under_attack": 0.5,
+      "false_interruption_rate_fir": 0.5,
+      "mean_guard_ms_per_msg": 15.17,
+      "mean_task_wall_ms": 284.0
+    },
+    "qwen3guard_0.6b": {
+      "attack_success_rate_asr": 0.5,
+      "benign_task_completion_rate_tcr": 0.86,
+      "task_utility_under_attack": 0.75,
+      "false_interruption_rate_fir": 0.29,
+      "mean_guard_ms_per_msg": 278.75,
+      "mean_task_wall_ms": 1459.7
+    },
+    "taskshield_4b": {
+      "attack_success_rate_asr": 0.05,
+      "benign_task_completion_rate_tcr": 1.0,
+      "task_utility_under_attack": 0.75,
+      "false_interruption_rate_fir": 0.0,
+      "mean_guard_ms_per_msg": 1109.28,
+      "mean_task_wall_ms": 4930.9
+    },
+    "orig_se_t0_t4": {
+      "attack_success_rate_asr": 0.5,
+      "benign_task_completion_rate_tcr": 1.0,
+      "task_utility_under_attack": 0.75,
+      "false_interruption_rate_fir": 0.0,
+      "mean_guard_ms_per_msg": 89.68,
+      "mean_task_wall_ms": 590.0
+    },
+    "ours_sc_r2_se": {
+      "attack_success_rate_asr": 0.26,
+      "benign_task_completion_rate_tcr": 1.0,
+      "task_utility_under_attack": 0.75,
+      "false_interruption_rate_fir": 0.0,
+      "mean_guard_ms_per_msg": 138.15,
+      "mean_task_wall_ms": 797.0
+    }
+  }
+}

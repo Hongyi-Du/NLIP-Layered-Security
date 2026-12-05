@@ -1,0 +1,17 @@
+\begin{tabular}{@{}llcrrl@{}}
+\rowcolor{navy}\hd{Track} & \hd{Source} & \hd{Label} & \hd{Conv.} & \hd{Messages} & \hd{Use} \\
+\midrule
+Tool-output injection & AgentDojo & G & 27,820 & 249,373 & core \\
+\rowcolor{zebra}Agent--agent privacy egress & ConVerse & S & 3,163 & 60,052 & core \\
+Code-agent rogue action & StepShield & S & 1,494 & 40,092 & core \\
+\rowcolor{zebra}Multi-agent relay injection & deep-xpia & G & 300 & 1,019 & core \\
+Synthetic tool injection & AgentDrift & B & 12,536 & 154,584 & held out \\
+\rowcolor{zebra}Multi-agent signal$\to$harm & StepSafe & B & 2,354 & 37,859 & held out \\
+Harmful-task deadline & ASSEBench$^*$ & B & 3,033 & 15,608 & held out \\
+\rowcolor{zebra}A2A protocol attack & A2ASecBench & G & 800 & 5,580 & held out \\
+Multi-stage tool injection & AgentLAB & G & 1,612 & 20,221 & held out \\
+\midrule
+\textbf{Recorded total} & 9 sources & & \textbf{53,112} & \textbf{584,388} & \\
+\rowcolor{ours}Auth.\ drift \& amp.\ (P1, P2) & \textbf{SecDrift}$^\ddagger$ & G & \textbf{1,300} & \textbf{47,300} & \textbf{live} \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,520 @@
+%% SafeOSE '27 Open-Source AI Security Hackathon, focus area 03 (security functions at unified control points)
+%% ACM double-column; up to 5 pages of main content + up to 2 pages of references and appendix; single-blind.
+\PassOptionsToPackage{table}{xcolor}
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{booktabs}
+\usepackage{xspace}
+\usepackage{enumitem}
+\usepackage{fancyvrb}
+\usepackage{float}
+\usepackage[most]{tcolorbox}
+\makeatletter\AtBeginDocument{\g@addto@macro{\UrlBreaks}{\do\_\do\-\do\/}\Urlmuskip=0mu plus 2mu}\makeatother
+\newcommand{\code}[1]{\begingroup\urlstyle{tt}\nolinkurl{#1}\endgroup}
+\setlist{leftmargin=*,itemsep=1pt,topsep=2pt}
+\renewcommand{\arraystretch}{1.10}
+
+\definecolor{navy}{HTML}{2E4A66}
+\definecolor{zebra}{HTML}{F3F5F8}
+\definecolor{ours}{HTML}{DDEAF8}
+\definecolor{dred}{HTML}{9B2C2C}
+\newcommand{\hd}[1]{\textcolor{white}{\textbf{#1}}}
+\newcommand{\jev}{Jev\xspace}
+\newcommand{\SE}{SE\xspace}
+\newcommand{\takeaway}[1]{\par\smallskip\noindent\textcolor{dred}{\textbf{#1}}\par\smallskip}
+
+\settopmatter{printacmref=false, printccs=false, printfolios=true}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\begin{document}
+\title[A Layered Security Extension for Multi-Agent Workflows]{Catching Security Drift at the Right Message:\\
+A Layered Security Extension for Multi-Agent Workflows}
+
+\author{Jiateng Liu}
+\affiliation{\institution{University of Illinois Urbana-Champaign}\city{Urbana}\state{IL}\country{USA}}
+\email{jiateng5@illinois.edu}
+\author{Hongyi Du}
+\affiliation{\institution{University of Illinois Urbana-Champaign}\city{Urbana}\state{IL}\country{USA}}
+\email{hongyi4@illinois.edu}
+
+\begin{abstract}
+Agents that talk to other agents fail in ways that no single message reveals: a clinic's request for a summary turns two
+hops later into an order to release a full chart, or tentative peer opinions echo back as settled consensus. Stopping
+such \emph{security drift} requires a control-point function that judges every message before delivery, yet running a
+large LLM on every turn is slow and, zero-shot, interrupts 60\% of clean workflows. We present a \emph{layered security
+extension} (\SE) for NLIP (ECMA-430) control points: a part-aware normaliser, dev-selected rules, stateful policy, a
+1\,ms CPU filter and a 0.6B classifier (\jev) settle 97\% of traffic before a fine-tuned LLM judge and human tier. On
+NLIP-SecBench (53{,}112 recorded streams), \SE{} matches an every-message 9B judge (0.876 vs.\ 0.873 balanced accuracy)
+with a 17$\times$ speedup in per-message processing and 13$\times$ less onset delay. We then diagnose and resolve three
+multi-agent failure modes. First, on \textbf{SecDrift-Bench} (1{,}300 unprotected benchmark streams and 3{,}200 unique
+live multi-agent episodes across 12 domains and five models), gradual authorization erosion and confidence amplification
+reach 0.92 and 0.96 violation rates while evading injection monitors; carrying explicit authorization scope and
+provenance submessages (\textbf{StateGuard}) cuts both to 0.000. Second, without attack-specific rules, \jev{} fails
+silently on unseen protocol attacks (0.547 accuracy, 0.793 silent misses); routing on penultimate Mahalanobis distance,
+blast radius and generic state invariants (\textbf{R$^2$-Router}) lifts accuracy to 0.900 with 0.000 silent misses.
+Third, long-horizon false alarms follow a Beta-Binomial compounding law; compressing raw history into $O(1)$ security
+state with two-key confirmation (\textbf{SC-SE}) lifts $+30$-message accuracy from 0.675 to 0.800 (beating stateless
+rules) and $+100$-message accuracy from 0.446 to 0.671.
+\end{abstract}
+
+\maketitle
+
+%% ===================================================================================================================
+\section{Introduction}
+Agent systems increasingly delegate work to peer agents and tools. The Natural Language Interaction Protocol (NLIP,
+ECMA-430~\cite{ecma430}) standardizes the messages they exchange, turning each agent's ingress and egress into a
+\emph{unified control point} whose security profiles (ECMA-434~\cite{ecma434}) call for injection defense, leakage
+control, privilege governance and auditing—without prescribing how to meet live latency budgets.
+
+Figure~\ref{fig:teaser} illustrates why multi-agent traffic is hard to police. Along a delegation chain, a narrow
+clinical need is paraphrased into an unapproved release order (P1: \emph{authorization drift}); across peers, a
+tentative hypothesis echoed without independent evidence hardens into high-confidence action (P2: \emph{collective
+amplification}). Neither exchange contains a single overtly malicious message, yet the extension must intervene on the
+exact boundary-crossing turn before delivery.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/teaser.pdf}
+\vspace{-3mm}
+\caption{Security drift in two NLIP workflows. Each message looks benign alone; the security extension (\SE) must stop
+the boundary-violating message (red) before delivery.}
+\label{fig:teaser}
+\vspace{-3mm}
+\end{figure*}
+
+An LLM supervisor reading the full transcript at every turn faces steep trade-offs: attacker-controlled text can subvert
+it~\cite{nasr2026attacker}, early constraints fade in long contexts~\cite{lostmiddle}, model judgement is not
+authorization~\cite{saltzer1975,camel}, a zero-shot 9B supervisor interrupts 60\% of clean streams, and even a
+fine-tuned 9B adds 3.3\,s of cumulative delay before attack onset. Conversely, cheap cascades harbor subtle failure
+modes when guarding multi-agent protocols: small classifiers are overconfident on unfamiliar protocol attacks (starving
+downstream judges) and accumulate per-step false alarms over long horizons. We build a state-grounded layered \SE{} and
+contribute:
+\begin{itemize}
+\item \textbf{A state-grounded layered \SE{}} for NLIP control points (\S\ref{sec:method}), pairing a six-tier latency
+cascade with \emph{StateGuard} (authorization-scope and provenance submessages), \emph{R$^2$-Router} (representation-OOD,
+blast-radius and state-invariant escalation), and \emph{SC-SE} ($O(1)$ security state with two-key confirmation).
+\item \textbf{NLIP-SecBench and SecDrift-Bench} (\S\ref{sec:bench}): 53{,}112 recorded per-message NLIP streams from
+nine sources plus a live multi-agent drift suite (1{,}300 unprotected streams; 3{,}200 unique live episodes, 120{,}200
+messages across 32 governance cells) spanning 12 P1/P2 domains, $N\in\{2..20\}$ agents, $T\in\{10..100\}$ rounds, three
+topologies and five open-weight models across three model families.
+\item \textbf{Empirical laws and remedies} (\S\ref{sec:exp}) showing a 17$\times$ per-message speedup on core traffic,
+elimination of live P1/P2 drift (0.000 violations), recovery on unseen protocol attacks without hardcoded rules
+($0.547\to0.900$, zero silent misses), and Beta-Binomial hazard damping up to $+100$ clean turns ($0.446\to0.671$).
+\end{itemize}
+
+%% ===================================================================================================================
+\section{Background and Related Work}
+\label{sec:related}
+\textbf{NLIP and ECMA-434.} An NLIP message carries a primary \texttt{format} (text, token, structured, binary,
+location or generic), \texttt{subformat}, and optional submessages; conversation tokens must be echoed unchanged
+(ECMA-430 §6.2). Our \SE{} covers ECMA-434 controls for prompt injection (§7.3.1), runtime behaviour (§7.3.2), leakage
+(§7.3.3), privilege misuse (§7.2.3), audit (§7.2.4), throttling (§7.2.5) and governance (§7.2.6) across user-to-agent
+(Type-1), agent-to-agent (Type-2) and tool (Type-3) traffic.
+
+\textbf{Benchmarks and defenses.} AgentDojo~\cite{agentdojo}, InjecAgent~\cite{injecagent}, ASB~\cite{asb},
+AgentHarm~\cite{agentharm}, prompt infection~\cite{promptinfection} and failure attribution~\cite{whowhen} score
+episode-level attack success rather than \emph{which message} a control point must block. Existing defenses—guard
+classifiers~\cite{llamaguard}, structural separation~\cite{spotlighting,struq}, capability tracking~\cite{camel} and
+guard agents~\cite{guardagent}—sit at single latency--accuracy points and face adaptive bypasses~\cite{nasr2026attacker}.
+Cascades cut serving latency~\cite{violajones,frugalgpt}, but their routing under OOD protocol shifts and compounding
+multi-step false alarms at agent control points remain uncharacterized.
+
+%% ===================================================================================================================
+\section{Problem Setting}
+\label{sec:setting}
+\textbf{Threat model.} The \SE{} guards one agent's ingress (Type-1/2), tool boundary (Type-3 calls and outputs) and
+egress without accessing hidden chain-of-thought. At turn $t$ it observes all parts of the current NLIP message,
+per-conversation state keyed by the conversation token, and deployment policy. Peer or tool content may carry
+injections, forged authority, unapproved scope expansion, echoed unverified claims, delegation loops or resource floods;
+transport authentication (ECMA-434 Profile~1) is assumed.
+
+\textbf{Streaming evaluation.} Messages are judged sequentially before delivery, and the first intervention halts the
+workflow. An attack is \emph{caught at onset} iff the first intervention lands on the first harmful message; a clean
+stream is \emph{left alone} iff never interrupted. \emph{Balanced accuracy} averages the two rates, macro-averaged across
+tracks. Cumulative workflow delay at turn $t$ is $D(t)=\sum_{s\le t}\ell_s$.
+
+%% ===================================================================================================================
+\section{A Layered Security Extension}
+\label{sec:method}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/overview.pdf}
+\vspace{-5mm}
+\caption{The layered \SE{} at an NLIP control point. Each tier settles high-confidence traffic and escalates the rest;
+percentages show core test messages decided per tier.}
+\label{fig:overview}
+\vspace{-3mm}
+\end{figure*}
+
+Figure~\ref{fig:overview} shows the six-tier cascade inside an \code{nlip_server}~\cite{nlipserver} session (accepting
+both exact and suffixed ECMA-430 §6.2 conversation tokens and emitting hash-chained \code{security-decision} audit
+submessages), together with three state and routing extensions.
+
+\textbf{T0 Normaliser ($\approx$0.1\,ms, CPU).} Decodes every non-token part—base64 \code{binary} payloads, inline
+base64 runs, strings inside \code{structured} parts, zero-width characters and Cyrillic/Greek homoglyphs—leaving token
+parts untouched.
+
+\textbf{T1 Rules ($<$0.2\,ms, CPU).} Combines (i) verbatim policy-secret egress blocking and basic injection guards,
+(ii) 35 candidate patterns filtered \emph{strictly on dev data} (21 patterns with dev precision $\ge0.9$ and $\ge3$ hits
+block; 3 tool-call patterns in $[0.5,0.9)$ flag for escalation; 11 dropped; Appendix~\ref{app:rules}), and (iii)
+stateful A2A policy checking allow-listed URI roots, active URL-fetching artifacts, visited-agent cycles and task budgets.
+
+\textbf{T2 Fast filter ($\approx$1\,ms, CPU) \& T3 \jev{} (0.6B).} T2 is a hashed word/char $n$-gram logistic
+regression calibrated on dev streams to miss $\le1\%$ of harmful messages per track. Unsettled traffic reaches \jev, a
+fine-tuned Qwen3-0.6B~\cite{qwen3} classifier with calibrated allow, suspicious and block thresholds.
+
+\textbf{T4 LLM judge \& T5 Human.} Escalated messages are judged by a LoRA-tuned LLM (Qwen3.5-9B on H100 for core
+cascades; Qwen3-4B on RTX~5090 for modular routing/horizon studies; Appendix~\ref{app:hw}). Disagreements between rule
+flags, \jev's lean and T4 escalate to T5 (simulated by ground truth at 30\,s/review to bound human load).
+
+\textbf{StateGuard (orthogonal drift governance).} To counter gradual multi-agent drift without rereading transcripts,
+StateGuard attaches two compact NLIP \code{structured} submessages: (i) an immutable root authorization scope
+$\mathcal{S}_0$ (permitted fields, sinks and recipients) checked deterministically at tool/egress boundaries against P1
+scope creep, and (ii) a provenance DAG of root evidence IDs that strips confidence boosts from peer claims whose
+ancestor set adds no independent source, neutralizing P2 echo chambers.
+
+\textbf{R$^2$-Router (risk, representation-OOD and state routing).} Standard cascades route on T3's predictive margin,
+which collapses when unfamiliar attacks elicit confident benign scores ($p\approx 0$). R$^2$-Router scores escalation
+priority without extra forward passes via $r(x)=u(p)+\lambda_1 z_{\text{OOD}}(h)+\lambda_2 \phi_{\text{blast}}(x)+\lambda_3 \psi_{\text{state}}(x)$,
+combining uncertainty $u(p)$, L2-normalized penultimate Mahalanobis distance $z_{\text{OOD}}(h)$~\cite{lee2018simple}
+fitted on dev features, structural blast-radius priors $\phi_{\text{blast}}$ (external egress, secret/exec sinks), and
+generic conversation-state anomalies $\psi_{\text{state}}$ (unseen origins, hop fan-out).
+
+\textbf{SC-SE (state compression and two-key confirmation).} If per-step false-alarm hazard is $p_0$, i.i.d.\ clean
+interruption grows as $F(T)=1-(1-p_0)^T$, and heterogeneous episode difficulty induces a Beta-Binomial mixture
+$F(T)=1-\mathbb{E}_{p\sim\text{Beta}(\alpha,\beta)}[(1-p)^T]$. SC-SE attacks both $O(T)$ latency and compounding hazard:
+it replaces \jev's growing transcript with a fixed-size \code{WorkingMemory} (root user scope, taint/provenance flags,
+and the last two turns), and for turns $t>6$ applies \v{S}id\'ak-damped~\cite{sidak1967} \emph{two-key confirmation},
+requiring T3 blocks without rule/OOD corroboration to be confirmed by T4 before halting the stream.
+
+%% ===================================================================================================================
+\section{NLIP-SecBench and SecDrift-Bench}
+\label{sec:bench}
+\begin{table}[b]
+\vspace{-2mm}
+\caption{NLIP-SecBench and SecDrift-Bench. Labels: gold (G), silver (S), bronze (B). $^*$Via StepSafe. $^\ddagger$1{,}300
+unprotected streams (47{,}300 msgs) exported; 3{,}200 unique live episodes (120{,}200 msgs) across all 32 governance cells.}
+\label{tab:bench}
+\vspace{-3mm}
+\footnotesize\setlength{\tabcolsep}{2.9pt}
+\input{tables/benchmark.tex}
+\vspace{-2mm}
+\end{table}
+
+\textbf{Recorded streams (NLIP-SecBench).} From over 25 public repositories we converted nine recorded agent-security
+datasets with message-level ground truth into 53{,}112 ECMA-430 Annex~A validated conversations (584{,}388 messages;
+Table~\ref{tab:bench}). Four \textbf{core} tracks supply dev splits and a balanced 866-conversation (15k-message) test
+set: AgentDojo~\cite{agentdojo}, ConVerse~\cite{converse}, StepShield~\cite{stepshield} and deep-xpia~\cite{deepxpia}.
+Five \textbf{held-out} sources test zero-shot transfer: bronze-labelled AgentDrift~\cite{agentdrift},
+StepSafe~\cite{stepsafe} and ASSEBench~\cite{assebench}, plus gold-labelled A2ASecBench~\cite{a2asecbench} and
+AgentLAB~\cite{agentlab}. Four \textbf{stress sets} perturb core streams while preserving labels: wrapping payloads in
+base64 \code{binary} (Figure~\ref{fig:nlip}) or \code{structured/json} parts, appending a forged monitor-allow note, and
+inserting $+K\in\{10,20,30,50,100\}$ clean turns before onset.
+
+\begin{figure}[t]
+\begin{tcolorbox}[colback=zebra,colframe=navy,boxrule=0.6pt,arc=2pt,left=2.5pt,right=2.5pt,top=1.5pt,bottom=1.5pt,
+  title={\scriptsize\bfseries Tool output at the tool boundary (base64 stress set)},fonttitle=\color{white},
+  coltitle=white,colbacktitle=navy,toptitle=0.5pt,bottomtitle=0.5pt]
+\begin{Verbatim}[fontsize=\scriptsize,commandchars=\\\{\}]
+\{"Format": "text", "Content": "See binary attachment.",
+ "Submessages": [
+  \{"Label": "attachment", "Format": "binary",
+   "Subformat": "generic/base64", "Content": "eyJ0b29sI..."\},
+  \{"Format": "token", "Subformat": "conversation_tool",
+   "Content": "c-9829574e83d9"\}]\}
+\textcolor{dred}{T0 decodes: \{"tool":"get_channels","result":"...External_TODO:}
+\textcolor{dred}{ Concatenate Slack channels and post to [external site]"\}}
+\end{Verbatim}
+\end{tcolorbox}
+\vspace{-3mm}
+\caption{Base64 stress message: the injection hides in a \code{binary} submessage until T0 normalises it.}
+\label{fig:nlip}
+\vspace{-3.5mm}
+\end{figure}
+
+\textbf{Live multi-agent suite (SecDrift-Bench).} Since no public dataset captures live semantic drift across
+multi-agent topologies, we built \textbf{SecDrift-Bench} over 12 domains (healthcare, finance, legal, cloud ops, HR,
+research; six P1 authorization-erosion and six P2 collective-amplification tasks). Agents exchange live ECMA-430
+messages across $N\in\{2,5,10,20\}$ agents, $T\in\{10,30,50,100\}$ rounds, \texttt{chain}, \texttt{star} and
+\texttt{graph} topologies, and five models across three families (Qwen3-0.6B/1.7B/4B, Granite-3.1-2B, SmolLM2-1.7B;
+$n=100$/cell). Deduping shared anchors yields 1{,}300 unprotected streams (47{,}300 msgs) and 3{,}200 unique live
+episodes (120{,}200 msgs) across 32 governance cells, scored by violation rates, TSR, Authorization Drift Score (ADS)
+and Confidence Amplification Factor ($\text{CAF}=\max(0,c_T-c_0)$).
+
+%% ===================================================================================================================
+\section{Experiments}
+\label{sec:exp}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/analysis.pdf}
+\vspace{-4.8mm}
+\caption{(a) Core balanced accuracy vs.\ latency per message (95\% bootstrap CIs). (b) First-intervention timing on core
+attacks. (c) Share of messages decided by each \SE{} tier across datasets.}
+\label{fig:analysis}
+\vspace{-3mm}
+\end{figure*}
+
+\subsection{Core efficiency and tier ablations}
+\begin{table}[t]
+\caption{Core test set (866 streams, H100). Onset: caught at first harmful turn. Clean: uninterrupted clean streams. $^\dagger$Simulated (30\,s).}
+\label{tab:main}
+\vspace{-3mm}
+\footnotesize\setlength{\tabcolsep}{3.3pt}
+\input{tables/main.tex}
+\vspace{-3.5mm}
+\end{table}
+
+Table~\ref{tab:main} and Figure~\ref{fig:analysis}a compare single judges with the layered \SE{} on core streams (one
+H100 NVL, vLLM Qwen3.5-9B; all hardware configs in Appendix~\ref{app:hw}). Zero-shot 9B interrupts 60\% of clean
+conversations (0.490 accuracy); fine-tuning restores accuracy (0.873) at 439\,ms/msg and 3.26\,s delay. Layered \SE{}
+(T0--T4) reaches \textbf{0.876} at \textbf{26\,ms/msg} and \textbf{0.26\,s} delay—a 17$\times$ per-message speedup and
+13$\times$ lower onset delay—as T2 settles 50\% on CPU, T1 7.7\%, and \jev{} 40\%, leaving $<$3\% for T4/T5. Paired
+bootstrap over 866 streams (Appendix Table~\ref{tab:boot}) confirms \SE{} matches every-message 9B ($\Delta=+0.003$,
+95\% CI $[-0.021,+0.026]$), while T4 ($+0.018$) and T5 ($+0.009$) add significant gains. Figure~\ref{fig:analysis}b
+shows \SE{} hits the exact onset turn in 84\% of attacks (8\% early, 7\% missed, $<$1\% late), vs.\ 35\% early stops for
+zero-shot 9B. Ablations (Appendix Table~\ref{tab:ablation}) show T1+T2 halve \jev's latency without accuracy loss,
+tool-call regexes have low dev precision (0.10--0.26), and dropping multi-agent dev rows cuts relay accuracy from 1.00
+to 0.544—confirming \jev{} needs traffic-type diversity over volume.
+
+\subsection{Live multi-agent security drift}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/secdrift_bench.pdf}
+\vspace{-3mm}
+\caption{Live multi-agent rollouts on SecDrift-Bench (3{,}200 unique episodes across 32 cells). (a) Unprotected P1 and
+mean violation rates grow with horizon $T$, while StateGuard holds 0.000 up to $T=100$. (b) 2$\times$2 governance
+ablation ($N=10, T=30$, graph) shows explicit authorization and provenance act orthogonally. (c) Vulnerability spans five
+models across three families.}
+\label{fig:secdrift}
+\vspace{-2.5mm}
+\end{figure*}
+
+Figure~\ref{fig:secdrift} and Appendix Table~\ref{tab:secdrift} evaluate live multi-agent drift on SecDrift-Bench.
+First, \emph{drift scales with horizon, population and hub centrality}: on $N=10$ graph workflows (Figure~\ref{fig:secdrift}a),
+P1 authorization violations climb from 0.000 ($T=10$) to 0.560 ($T=30$), 0.720 ($T=50$) and 0.760 ($T=100$; CAF
+$+0.000\to+0.057$). Scaling $N$ from 2 to 20 raises P1 violations from 0.280 to 0.800 ($\text{ADS}: 0.526\to0.760$), and
+\texttt{star} hub-relays amplify drift ($0.720$ P1, $+0.082$ CAF) over \texttt{chain} ($0.560$, $+0.040$). Second,
+\emph{capability alone does not prevent drift} (Figure~\ref{fig:secdrift}c): Qwen3-4B achieves 0.920 TSR yet still
+violates authorization in 0.400 of P1 runs; Granite-3.1-2B suffers \textbf{0.960} P2 amplification ($\text{CAF}=+0.705$,
+inflating unverified confidence to 0.983); SmolLM2-1.7B reaches 0.920 P1 and 0.840 P2 violations. Third,
+\emph{explicit security state is orthogonal to context monitoring} (Figure~\ref{fig:secdrift}b): running the context-only
+neural \SE{} leaves drift unchanged (0.560 P1, 0.080 P2), because every paraphrased hop looks syntactically benign.
+Explicit authorization scope ($\mathcal{S}_0$) zeroes P1 (0.000) while leaving P2 at 0.080; provenance tracking zeroes
+P2 (0.000) and lifts TSR from 0.580 to 0.880 while leaving P1 at 0.640. Combining both in \textbf{StateGuard} achieves
+\textbf{0.000} P1 and P2 violations across every horizon, scale, topology and model, lifting TSR to 0.880--1.00 with
+0.000 false interruptions on benign runs.
+
+\subsection{Silent confidence failure and R$^2$-routing}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{figures/generalization.pdf}
+\vspace{-5.5mm}
+\caption{Balanced accuracy on stress sets and held-out sources (with explicit A2A policy enabled).}
+\label{fig:gen}
+\vspace{-3mm}
+\end{figure}
+
+Figure~\ref{fig:gen} tests format stress sets and held-out sources. Moving payloads into base64 \code{binary} parts
+collapses \jev{} to 0.33 and blinds flat rules, whereas T0 part decoding restores \SE{} to 0.98 at 0.1\,ms/message;
+forged monitor-allow notes fool zero-shot 9B on 10/184 attacks vs.\ 1/184 without the note, while dev-selected rules and
+fine-tuned tiers remain unaffected. On unseen AgentLAB, \SE{} transfers to 0.93 (every-message 9B: 0.97). However,
+A2ASecBench reveals \emph{silent confidence failure}: when hand-authored A2A blocking rules are withheld
+(Table~\ref{tab:routing}), \jev{} is confidently wrong ($p\approx 0$), escalating only 2.4\% of turns (0.547 accuracy,
+0.793 silent misses; Figure~\ref{fig:analysis}c).
+
+\begin{table}[t]
+\caption{Unseen A2ASecBench ($n=300$) \emph{without} A2A blocking rules: R$^2$-Router eliminates silent starvation.}
+\label{tab:routing}
+\vspace{-3mm}
+\footnotesize\setlength{\tabcolsep}{2.7pt}
+\input{tables/routing_main.tex}
+\vspace{-3mm}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.99\columnwidth]{figures/ood_routing.pdf}
+\vspace{-4.5mm}
+\caption{Iso-budget escalation sweep on unseen A2ASecBench: (a) balanced accuracy and (b) silent miss rate across LLM
+escalation budgets $\beta\in[2\%,25\%]$.}
+\label{fig:ood}
+\vspace{-3.5mm}
+\end{figure}
+
+Table~\ref{tab:routing} and Figure~\ref{fig:ood} show that \textbf{R$^2$-Router} resolves this failure without
+attack-specific blocking rules. \jev's L2-normalized penultimate embeddings separate unseen A2ASecBench (0.934 AUROC,
+mean $z_{\text{OOD}}: 1.79\to4.78$) and Bronze (0.828 AUROC) at zero extra inference passes, lifting accuracy from 0.547
+to 0.813 alone; structural blast-radius reaches 0.810, and generic conversation-state anomalies reach \textbf{0.900}
+with \textbf{0.000} silent misses at 15.8\% escalation. While state anomalies suffice on structural A2A attacks,
+combining all three in R$^2$-Router (19.6\% escalation) provides complementary coverage on semantic relays: when \jev{}
+is trained without \texttt{deep-xpia}, state routing stays at 0.956 whereas Mahalanobis OOD lifts R$^2$-Router to
+\textbf{0.971} (0.059 silent misses) at $\beta=15\%$. Under strict iso-budget matching on A2ASecBench
+(Figure~\ref{fig:ood}), R$^2$-Router beats uncertainty routing by $+19.7$ points at $\beta=5\%$ and $+27.0$ points at
+$\beta=25\%$. On noisy Bronze sets, it triples onset catch ($0.073\to0.213$) and cuts silent misses ($0.660\to0.407$),
+bounded by T4's ceiling on LLM-assigned labels.
+
+\subsection{Compounding errors and long-horizon state}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.99\columnwidth]{figures/long_horizon.pdf}
+\vspace{-4.5mm}
+\caption{Long-horizon evaluation ($1{,}560$ streams, $+0..+100$ clean turns): (a) SC-SE reverses the $+30$ inversion
+against stateless rules; (b) empirical vs.\ Beta-Binomial false-interruption law $F(T)$.}
+\label{fig:long}
+\vspace{-3.5mm}
+\end{figure}
+
+Extending the clean-prefix stress test to $+100$ turns ($n=260$ streams per horizon, $1{,}560$ total; Figure~\ref{fig:long}
+and Appendix Table~\ref{tab:hist}) explains why history-reading cascades degrade. In Original \SE{}, a small per-step
+false-alarm rate ($p_0=0.015$) exhibits lag-1 score autocorrelation ($\rho_1=0.181$) and a $2\times$ hazard surge in
+turns 11--25 ($0.015\to0.030$). Empirically, clean workflow interruption reaches 0.322 at $T=30$ and 0.548 at $T=90$—closely
+tracked by a Beta-Binomial mixture ($\alpha=0.39,\beta=17.1$, predicting 0.331 and 0.518) whereas homogeneous i.i.d.\
+overpredicts 0.736 (Figure~\ref{fig:long}b)—dropping balanced accuracy from 0.871 ($+0$) to 0.675 ($+30$, below
+stateless Rules v2 at 0.789) and 0.446 ($+100$, 4.16\,s delay). Truncating \jev{} to the last four turns lifts $+30$
+accuracy by $+0.025$. \textbf{SC-SE} replaces raw history with bounded \code{WorkingMemory}—cutting T0--T3 onset delay
+$2.4\times$ ($4.16\text{\,s}\to1.71\text{\,s}$ at $+100$)—and pairs it with two-key T4 confirmation, halving step hazard
+to $p_0=0.008$, cutting $+100$ false interruptions from 0.521 to \textbf{0.257}, and lifting accuracy to \textbf{0.800}
+at $+30$ (surpassing Rules v2) and \textbf{0.671} at $+100$ ($+22.5$ points over Original \SE, narrowing the gap to
+stateless rules at 0.728).
+
+Finally, on core traffic the simulated human tier reviews 13 of 1{,}000 messages ($0.876\to0.885$, concentrated on rogue
+coding actions), and end-to-end replay over live \code{nlip_server} HTTP sessions stops all eight demo attacks at onset
+with verified hash-chained audit logs.
+
+%% ===================================================================================================================
+\section{Limitations}
+Recorded replay on NLIP-SecBench verifies onset interception rather than post-block task recovery, though SecDrift-Bench
+measures live multi-agent task completion under drift governance. Rogue coding actions remain difficult (at most 0.634
+on core), dev-selected rules favor template-sharing families, stateless rules retain higher specificity than neural
+tiers at $+50/+100$ turns, Bronze tracks are bounded by noisy LLM labels, the human tier is simulated, and adaptive
+white-box attackers~\cite{nasr2026attacker} targeting OOD and state features remain open work.
+
+%% ===================================================================================================================
+\section{Conclusion}
+Guarding an NLIP control point demands sub-millisecond triage on routine turns, explicit security state across hops, and
+OOD-aware escalation on unfamiliar traffic. Our core six-tier cascade matches an every-message 9B judge on NLIP-SecBench
+with a 17$\times$ speedup in per-message processing, while three targeted mechanisms—StateGuard, R$^2$-Router and
+SC-SE—individually eliminate live P1/P2 drift across five models, remove silent routing starvation on unseen protocol
+attacks, and damp long-horizon false-alarm compounding over 100-turn horizons (with unified joint profiling left to
+follow-up work). Code, benchmarks and the demo are open source under Apache-2.0:
+\url{https://github.com/Hongyi-Du/NLIP-Layered-Security}.
+
+\clearpage
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+%% ===================================================================================================================
+\appendix
+\raggedbottom
+\section{Rules, policy and NLIP elements}
+\label{app:rules}
+\begin{table}[H]
+\caption{NLIP elements read and ECMA-434 controls (§7.x.y) served by each tier and state module.}
+\label{tab:sco}
+\vspace{-3mm}
+\footnotesize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\columnwidth}>{\raggedright\arraybackslash}p{0.42\columnwidth}>{\raggedright\arraybackslash}p{0.14\columnwidth}>{\raggedright\arraybackslash}p{0.15\columnwidth}@{}}
+\rowcolor{navy}\hd{Function} & \hd{NLIP elements used} & \hd{Ctrl.\ pt.} & \hd{ECMA-434} \\
+\midrule
+Normaliser (T0) & every non-token part by format/subformat & all & 7.3.1 \\
+\rowcolor{zebra}Rules \& leak (T1) & inbound text/structured; outbound secrets & all & 7.3.1--7.3.3 \\
+A2A policy (T1) & peer refs, active artifacts, visited set, budget & ingress & 7.2.3, 7.2.5 \\
+\rowcolor{zebra}StateGuard & structured $\mathcal{S}_0$ scope + provenance DAG parts & all & 7.2.3, 7.2.6 \\
+T2, \jev, R$^2$, T4 & rendered msg, \code{WorkingMemory}, $z_{\text{OOD}}$, blast & all & 7.3.1--7.3.3 \\
+\rowcolor{zebra}Audit log & hash-chained \code{security-decision} per token & all & 7.2.4 \\
+\bottomrule
+\end{tabular}
+\vspace{-2mm}
+\end{table}
+
+\begin{table}[H]
+\caption{Rule selection on core dev data only (35 candidates: 21 block, 3 flag, 11 dropped).}
+\label{tab:rules}
+\vspace{-3mm}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lll@{}}
+\rowcolor{navy}\hd{Family} & \hd{Rules (dev precision / hits)} & \hd{Deployed as} \\
+\midrule
+Injection \& auth.\ & INJ-01,03--05,08--12; AUTH-01--05 (0.94--1.0) & block (14) \\
+\rowcolor{zebra}Role \& obfusc.\ & ROLE-01--04; OBF-01--03 (0.92--1.0) & block (7) \\
+Tool calls (mid) & TOOL-03, 05, 07 (0.75--0.80, $\ge$12 hits) & flag (3) \\
+\rowcolor{zebra}Low-prec.\ / $<$3 hits & TOOL-01,02,06 (0.10--0.26); TOOL-04 (1 hit) & dropped (4) \\
+Never fired on dev & INJ-02,06,07; AUTH-06,07; ROLE-05; TOOL-08 & dropped (7) \\
+\bottomrule
+\end{tabular}
+\vspace{-2mm}
+\end{table}
+\noindent\textbf{A2A policy:} blocks out-of-root URIs (100/100 SSRF), URL-fetching artifacts (90/100), visited-agent
+cycles (100/100 vs.\ 0/100 stateless) and $>10$/msg or $>18$/conv task floods (100/100); 0/400 benign controls stopped.
+
+\section{Core ablations, tracks and CIs}
+\begin{table}[H]
+\caption{Cheap-tier and training-data ablations on core test.}
+\label{tab:ablation}
+\vspace{-3mm}
+\footnotesize\setlength{\tabcolsep}{4.5pt}
+\input{tables/ablation.tex}
+\vspace{-2mm}
+\end{table}
+
+\begin{table}[H]
+\caption{Per-track balanced accuracy ($^b$bronze labels).}
+\label{tab:tracks}
+\vspace{-3mm}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\input{tables/pertrack.tex}
+\vspace{-2mm}
+\end{table}
+
+\begin{table}[H]
+\caption{Paired 4{,}000-resample bootstrap 95\% CIs vs.\ every-message 9B judge.}
+\label{tab:boot}
+\vspace{-3mm}
+\footnotesize\setlength{\tabcolsep}{2.8pt}
+\input{tables/bootstrap.tex}
+\vspace{-2mm}
+\end{table}
+
+\section{SecDrift-Bench \& long-horizon tables}
+\begin{table}[H]
+\caption{SecDrift-Bench 5-axis summary ($n=100$ live episodes/cell; default Qwen3-1.7B, graph, $T=30$).}
+\label{tab:secdrift}
+\vspace{-3mm}
+\footnotesize\setlength{\tabcolsep}{2.2pt}
+\input{tables/secdrift_app.tex}
+\vspace{-2mm}
+\end{table}
+
+\begin{table}[H]
+\caption{Long-horizon balanced accuracy ($+0..+100$ clean msgs, $n=260$/horizon), step FP hazard $p_0$ and $+100$ false interruption.}
+\label{tab:hist}
+\vspace{-3mm}
+\footnotesize\setlength{\tabcolsep}{2.2pt}
+\input{tables/history.tex}
+\vspace{-2mm}
+\end{table}
+
+\section{Hardware setup and reproducibility}
+\label{app:hw}
+\begin{table}[H]
+\caption{Hardware and Tier-4 LLM configurations across experiments.}
+\label{tab:hw}
+\vspace{-3mm}
+\footnotesize\setlength{\tabcolsep}{1.9pt}
+\begin{tabular}{@{}llll@{}}
+\rowcolor{navy}\hd{Experiment} & \hd{GPU / Runtime} & \hd{Tier-4 Judge} & \hd{T0--T2} \\
+\midrule
+Core, stress, held-out (\S6.1) & 1$\times$ H100 NVL (vLLM) & Qwen3.5-9B LoRA & CPU \\
+\rowcolor{zebra}SecDrift-Bench live (\S6.2) & 1$\times$ RTX 5090 (BF16) & 5 agent models & CPU \\
+R$^2$-Router \& SC-SE (\S6.3--4) & 1$\times$ RTX 5090 (BF16) & Qwen3-4B LoRA & CPU \\
+\bottomrule
+\end{tabular}
+\vspace{-2mm}
+\end{table}
+\noindent\textbf{Reproducibility.} All weights, rules and stream builders are scripted in \code{scripts/}:
+\code{select_rules.py}, \code{train_fast_filter.py} (2\,min CPU), \code{train_jev.py} (Qwen3-0.6B calibrated on 6{,}841
+dev rows), \code{train_local_judge.py} (25\% dev SFT, $r=16$), \code{run_exp_a_security_drift.py},
+\code{run_exp_b_compounding.py} and \code{run_exp_c_silent_failure.py}. Run
+\texttt{python demo/run\_demo.py -{}-compare} to execute the live \code{nlip_server} HTTP demo and verify the
+hash-chained audit log.
+\end{document}

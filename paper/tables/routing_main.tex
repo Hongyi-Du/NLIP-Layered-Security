@@ -1,0 +1,10 @@
+\begin{tabular}{@{}lccccc@{}}
+\rowcolor{navy}\hd{Unseen A2A (no A2A rules)} & \hd{Bal.} & \hd{Onset} & \hd{Clean} & \hd{Silent$\downarrow$} & \hd{Esc.} \\
+\midrule
+Uncertainty routing & .547 & .093 & 1.00 & .793 & 2.4\% \\
+\rowcolor{zebra}+ Mahalanobis OOD ($z_{\text{OOD}}$) & .813 & .627 & 1.00 & .267 & 11.1\% \\
++ Structural blast-radius & .810 & .620 & 1.00 & .273 & 10.0\% \\
+\rowcolor{zebra}+ Conv.\ state anomaly & .900 & .800 & 1.00 & .000 & 15.8\% \\
+\rowcolor{ours}\textbf{SE + R$^2$-Router (full)} & \textbf{.900} & \textbf{.800} & \textbf{1.00} & \textbf{.000} & 19.6\% \\
+\bottomrule
+\end{tabular}

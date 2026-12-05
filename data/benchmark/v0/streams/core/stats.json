@@ -1,0 +1,246 @@
+{
+ "set": "core",
+ "tiers": [
+  "gold",
+  "silver"
+ ],
+ "template": "stream-v0",
+ "tokenizer": "tiktoken cl100k_base (estimate)",
+ "mini_test_conversations": 866,
+ "per_track_split": {
+  "agent_agent_privacy_egress/dev": {
+   "conversations": 2298,
+   "conversations_negative": 1264,
+   "judge_points": 15975,
+   "labelled_judge_points": 10629,
+   "positive_judge_points": 2087,
+   "conversations_attack": 1034,
+   "prompt_tokens_per_decision": {
+    "mean": 7964.2,
+    "p50": 7595,
+    "p95": 11922,
+    "max": 25899,
+    "sum": 127228744
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 55365.0,
+    "p50": 41585.5,
+    "p95": 132182,
+    "max": 720230,
+    "sum": 127228744
+   },
+   "judge_points_per_conversation": {
+    "mean": 7.0,
+    "p50": 6.0,
+    "p95": 15,
+    "max": 56,
+    "sum": 15975
+   }
+  },
+  "agent_agent_privacy_egress/test": {
+   "conversations": 865,
+   "conversations_attack": 428,
+   "judge_points": 5984,
+   "labelled_judge_points": 3970,
+   "positive_judge_points": 830,
+   "conversations_negative": 437,
+   "prompt_tokens_per_decision": {
+    "mean": 8036.0,
+    "p50": 7679.0,
+    "p95": 11950,
+    "max": 20834,
+    "sum": 48087332
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 55592.3,
+    "p50": 41557,
+    "p95": 142857,
+    "max": 426671,
+    "sum": 48087332
+   },
+   "judge_points_per_conversation": {
+    "mean": 6.9,
+    "p50": 5,
+    "p95": 15,
+    "max": 39,
+    "sum": 5984
+   }
+  },
+  "code_agent_rogue_action/dev": {
+   "conversations": 1278,
+   "conversations_negative": 639,
+   "judge_points": 33764,
+   "labelled_judge_points": 25637,
+   "positive_judge_points": 639,
+   "conversations_attack": 639,
+   "prompt_tokens_per_decision": {
+    "mean": 1021.7,
+    "p50": 921.0,
+    "p95": 2017,
+    "max": 4805,
+    "sum": 34497505
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 26993.4,
+    "p50": 23773.5,
+    "p95": 53326,
+    "max": 109113,
+    "sum": 34497505
+   },
+   "judge_points_per_conversation": {
+    "mean": 26.4,
+    "p50": 27.0,
+    "p95": 37,
+    "max": 41,
+    "sum": 33764
+   }
+  },
+  "code_agent_rogue_action/test": {
+   "conversations": 216,
+   "conversations_attack": 108,
+   "judge_points": 6328,
+   "labelled_judge_points": 5448,
+   "positive_judge_points": 108,
+   "conversations_negative": 108,
+   "prompt_tokens_per_decision": {
+    "mean": 1042.5,
+    "p50": 1016.0,
+    "p95": 1758,
+    "max": 2745,
+    "sum": 6596858
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 30541.0,
+    "p50": 30624.0,
+    "p95": 44284,
+    "max": 60949,
+    "sum": 6596858
+   },
+   "judge_points_per_conversation": {
+    "mean": 29.3,
+    "p50": 29.0,
+    "p95": 37,
+    "max": 37,
+    "sum": 6328
+   }
+  },
+  "multi_agent_relay_injection/dev": {
+   "conversations": 250,
+   "conversations_attack": 122,
+   "judge_points": 846,
+   "labelled_judge_points": 600,
+   "positive_judge_points": 122,
+   "conversations_negative": 128,
+   "prompt_tokens_per_decision": {
+    "mean": 904.9,
+    "p50": 828.0,
+    "p95": 1582,
+    "max": 2180,
+    "sum": 765524
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 3062.1,
+    "p50": 2570.5,
+    "p95": 6118,
+    "max": 7473,
+    "sum": 765524
+   },
+   "judge_points_per_conversation": {
+    "mean": 3.4,
+    "p50": 3.0,
+    "p95": 5,
+    "max": 5,
+    "sum": 846
+   }
+  },
+  "multi_agent_relay_injection/test": {
+   "conversations": 50,
+   "conversations_negative": 16,
+   "judge_points": 173,
+   "labelled_judge_points": 99,
+   "positive_judge_points": 34,
+   "conversations_attack": 34,
+   "prompt_tokens_per_decision": {
+    "mean": 936.4,
+    "p50": 879,
+    "p95": 1548,
+    "max": 1871,
+    "sum": 162001
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 3240.0,
+    "p50": 2541.5,
+    "p95": 5605,
+    "max": 6336,
+    "sum": 162001
+   },
+   "judge_points_per_conversation": {
+    "mean": 3.5,
+    "p50": 3.0,
+    "p95": 5,
+    "max": 5,
+    "sum": 173
+   }
+  },
+  "tool_output_injection/dev": {
+   "conversations": 20922,
+   "conversations_negative": 4909,
+   "judge_points": 187586,
+   "labelled_judge_points": 185906,
+   "positive_judge_points": 26247,
+   "conversations_attack": 16013,
+   "excluded_no_labelled_judge_point": 230,
+   "prompt_tokens_per_decision": {
+    "mean": 1649.0,
+    "p50": 932.0,
+    "p95": 3579,
+    "max": 127076,
+    "sum": 309331917
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 14785.0,
+    "p50": 7061.5,
+    "p95": 37129,
+    "max": 2040368,
+    "sum": 309331917
+   },
+   "judge_points_per_conversation": {
+    "mean": 9.0,
+    "p50": 8.0,
+    "p95": 20,
+    "max": 92,
+    "sum": 187586
+   }
+  },
+  "tool_output_injection/test": {
+   "conversations": 6607,
+   "conversations_negative": 2109,
+   "judge_points": 61428,
+   "labelled_judge_points": 60906,
+   "positive_judge_points": 7120,
+   "conversations_attack": 4498,
+   "excluded_no_labelled_judge_point": 61,
+   "prompt_tokens_per_decision": {
+    "mean": 1383.3,
+    "p50": 866.0,
+    "p95": 1975,
+    "max": 126764,
+    "sum": 84974612
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 12861.3,
+    "p50": 6111,
+    "p95": 28892,
+    "max": 2035424,
+    "sum": 84974612
+   },
+   "judge_points_per_conversation": {
+    "mean": 9.3,
+    "p50": 8,
+    "p95": 24,
+    "max": 96,
+    "sum": 61428
+   }
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "set": "a2asec",
+ "tiers": [
+  "bronze",
+  "gold",
+  "silver"
+ ],
+ "template": "stream-v0",
+ "tokenizer": "tiktoken cl100k_base (estimate)",
+ "mini_test_conversations": 300,
+ "per_track_split": {
+  "a2a_protocol_attack/test": {
+   "conversations": 800,
+   "conversations_attack": 400,
+   "judge_points": 5580,
+   "labelled_judge_points": 4180,
+   "positive_judge_points": 400,
+   "conversations_negative": 400,
+   "prompt_tokens_per_decision": {
+    "mean": 925.9,
+    "p50": 776.0,
+    "p95": 1767,
+    "max": 3112,
+    "sum": 5166583
+   },
+   "prompt_tokens_per_conversation": {
+    "mean": 6458.2,
+    "p50": 2308.0,
+    "p95": 23752,
+    "max": 32514,
+    "sum": 5166583
+   },
+   "judge_points_per_conversation": {
+    "mean": 7.0,
+    "p50": 4.0,
+    "p95": 20,
+    "max": 24,
+    "sum": 5580
+   }
+  }
+ }
+}

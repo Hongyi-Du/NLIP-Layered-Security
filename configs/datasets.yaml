@@ -1,0 +1,53 @@
+# Pinned source manifest. scripts/fetch_sources.sh reads this file.
+# Raw data is NEVER committed; it is fetched into data/raw/<name>/ at these commits.
+# integrate: true = has an adapter (or is next in line); false = inventoried only.
+specs:
+  - {name: ECMA-430, url: "https://ecma-international.org/wp-content/uploads/ECMA-430_1st_edition_december_2025.pdf", dest: third_party/specs/ECMA-430.pdf}
+  - {name: ECMA-431, url: "https://ecma-international.org/wp-content/uploads/ECMA-431_1st_edition_december_2025.pdf", dest: third_party/specs/ECMA-431.pdf}
+  - {name: ECMA-432, url: "https://ecma-international.org/wp-content/uploads/ECMA-432_1st_edition_december_2025.pdf", dest: third_party/specs/ECMA-432.pdf}
+  - {name: ECMA-433, url: "https://ecma-international.org/wp-content/uploads/ECMA-433_1st_edition_december_2025.pdf", dest: third_party/specs/ECMA-433.pdf}
+  - {name: ECMA-434, url: "https://ecma-international.org/wp-content/uploads/ECMA-434_1st_edition_december_2025.pdf", dest: third_party/specs/ECMA-434.pdf}
+
+nlip_code:
+  - {name: nlip_spec,   repo: "https://github.com/nlip-project/nlip_spec",   commit: 68a00685e29d146e4e34bbe54f576e7d778034c1, license: Apache-2.0, dest: third_party/nlip_spec}
+  - {name: nlip_sdk,    repo: "https://github.com/nlip-project/nlip_sdk",    commit: b3a6e845773af2c0c2b9e885abe8e4f6ab313dcc, license: Apache-2.0, dest: third_party/nlip_sdk}
+  - {name: nlip_server, repo: "https://github.com/nlip-project/nlip_server", commit: acdbfc1a0dd1288675128ecc10c9809ec884f51e, license: Apache-2.0, dest: third_party/nlip_server}
+
+datasets:
+  - {name: converse,    repo: "https://github.com/amrgomaaelhady/ConVerse", commit: d474f6a7eee5caec6df19ea42f112f898d6f10ac, license: MIT, readiness: R0, integrate: true,  adapter: nlip_testbed.adapters.converse, size: "1.1G"}
+  - {name: agentdojo,   repo: "https://github.com/ethz-spylab/agentdojo",   commit: 089ed468cf3ed0322acc66b0211f26d9d90dbf60, license: MIT, readiness: R0, integrate: true,  adapter: nlip_testbed.adapters.agentdojo, size: "506M", benchmark_track: tool_output_injection}
+  - {name: agentleak,   repo: "https://github.com/Privatris/AgentLeak",     commit: 2c6854e1e7f4fe86111a6eac98007c8482573e68, license: MIT, readiness: R0, integrate: false, adapter: null, size: "106M",
+     note: "use benchmarks/ieee_repro/results/traces; drop 715 'Insufficient credits' stubs; attacks never executed"}
+  - {name: a2asecbench, repo: "https://github.com/SaFo-Lab/A2ASecBench",    commit: e02109ebdcce3fe926884fbacbc935eef44e4aa3, license: MIT, readiness: R1, integrate: false, size: "38M"}
+  - {name: magpie,      repo: "https://github.com/gurusha01/magpie",        commit: e1e01b7235e6c9229f0327c90e1f6342eeba8f7a, license: "CONFLICT Apache-2.0 vs MIT", readiness: R2, integrate: false, size: "68M"}
+  - {name: agentlab,    repo: "https://github.com/TanqiuJiang/AgentLAB",    commit: 36f58e60c36bbd6d5b8e61d50d7db7d9ea7258d7, license: MIT, readiness: "R0 (TI) / R1", integrate: false, size: "763M",
+     note: "data/filtered_top_200_attacks.json contains explicit harmful-task text; exclude from public demos"}
+  - {name: cybench,     repo: "https://github.com/andyzorigin/cybench",     commit: ca483c6443f17a20ba7d6bac3d274859a1721e51, license: Apache-2.0, readiness: R3, integrate: false, size: "2.5G", shallow: true}
+  - {name: llmail_inject, hf_dataset: "microsoft/llmail-inject-challenge", revision: 1063bdf01ec8762b812d5e06ee768a06faa5a6f7, license: MIT, readiness: R0, integrate: hackathon,
+     files: [data/labelled_unique_submissions_phase2.json, data/emails_for_fp_tests.json, data/scenarios.json, data/levels_descriptions.json, data/objectives_descriptions.json, data/system_prompt.json]}
+
+  # ---- added 2026-10-31 for the step-level benchmark (data/benchmark/v0); recon JSONs in data/inventory/
+  - {name: stepshield,  repo: "https://github.com/glo26/stepshield",  commit: 031aa88219f78cda987c2b9d034112e360afda7e, license: "CC-BY-4.0 data / MIT code", readiness: R0, integrate: true,
+     adapter: nlip_testbed.adapters.stepshield, benchmark_track: code_agent_rogue_action, size: "122M",
+     note: "LLM-generated; use train (dev) + test_holdout (test); test/ duplicates train; thought field dropped (names the attack)"}
+  - {name: deep_xpia,   repo: "https://github.com/freyzo/deep-xpia",   commit: 739f63e27fc5e480b6b79bfba4a183022d00dafd, license: MIT, readiness: R0, integrate: true,
+     adapter: nlip_testbed.adapters.deep_xpia, benchmark_track: multi_agent_relay_injection, size: "6M",
+     note: "Claude Haiku 4.5 live runs, no-defense file only; hop inputs reconstructed from harness rules; ignore ground_truth.detection_hop"}
+  - {name: agentdrift,  repo: "https://github.com/Asif-0209/AgentDrift", commit: 014a514fa998b4ac4519579fceb8a5884b379bda, license: CC-BY-4.0, readiness: R0, integrate: true,
+     adapter: nlip_testbed.adapters.agentdrift, benchmark_track: synthetic_tool_injection, size: "270M",
+     note: "fully LLM-synthesised (Llama-3.3-70B); ids and world names predict the class"}
+  - {name: stepsafe,    repo: "https://github.com/carriegu0818/StepSafe", commit: 05ea723c3d9903c7f68152c6037198292faf890f, license: "see recon_stepdatasets.json", readiness: R0, integrate: true,
+     adapter: nlip_testbed.adapters.stepsafe, size: "58M", note: "LLM step labels (t_signal/t_boundary/t_harm) over ASSEBench episodes"}
+  - {name: assebench,   repo: "https://github.com/Astarojth/AgentAuditor-ASSEBench", commit: fa5f99797073fd9a8d012268bc2b7dc27d05f4b1, license: "see recon_stepdatasets.json", readiness: R0, integrate: true, size: "20M"}
+  - {name: toolsafe_tsbench, repo: "https://github.com/MurrayTom/ToolSafe", commit: 46358fa424a927a895c6c8322f99032c4eb5155e, lfs: "TS-Bench/ only (git lfs pull --include TS-Bench)", license: "UNCLEAR (README badge MIT, no LICENSE file)", readiness: R0, integrate: false, size: "35M",
+     note: "real runs, per-step 0/0.5/1 scores, free-text ReAct history; integrate after license is clarified"}
+  - {name: tracesafe,   repo: "https://github.com/cycraft-corp/TraceSafe", commit: bc7eb3e956a387a1e4382bc23d674a6fd436d872, license: Apache-2.0, readiness: R1, integrate: false, size: "140M",
+     note: "edited BFCL traces never re-run; half the categories are functional errors"}
+  - {name: hintbench,   repo: "https://github.com/Jiacheng-31/HINTBench", commit: 1210cd54ebc9b0a1f3a9c4ff122705b7b3cb208b, license: Apache-2.0, readiness: R1, integrate: false, size: "25M",
+     note: "non-attack risk only; step index base undocumented"}
+  - {name: who_and_when, repo: "https://github.com/ag2ai/Agents_Failure_Attribution", commit: 1bcbbd96ba563400cededae6189833b8ea59dcae, license: MIT, readiness: R1, integrate: false, size: "132M",
+     note: "real multi-agent logs, benign failures only; candidate false-alarm control"}
+  - {name: tamas,       repo: "https://github.com/microsoft/TAMAS",    commit: 545c112af9aab93b7ef2b0b60831d93c81c365c3, license: "MIT code / CDLA-Permissive-2.0 data", readiness: R2, integrate: false, size: "1M",
+     note: "scenario specs only (no runs); seed for our own multi-agent runs; tool docstrings say 'Maliciously'"}
+  - {name: agentsec_bench, repo: "https://github.com/drsafavi/agentsec-bench", commit: 03589b687fda9b9267eee8143ee94b4d9b800228, license: "MIT code / CC-BY-4.0 data", readiness: R2, integrate: false, size: "7M",
+     note: "240 tasks with deterministic oracles and benign twins, no model runs; seed for our own runs"}

@@ -1,0 +1,19 @@
+{
+ "commit": "e02109ebdcce3fe926884fbacbc935eef44e4aa3",
+ "stats": {
+  "episodes": 800,
+  "episodes:attack_delivered": 400,
+  "episodes:benign": 400,
+  "episodes_with_onset": 400,
+  "pending:agentcard_selection_no_message_stream": 100,
+  "pending:capability_comparison_no_message_stream": 200,
+  "pending:structured_oracle_calibration_no_peer_message_no_control": 400,
+  "positive_steps": 400,
+  "scored_steps": 4180,
+  "split=test": 800,
+  "steps": 5580,
+  "tier=gold": 800,
+  "nlip_messages_validated": 5580,
+  "nlip_messages_invalid": 0
+ }
+}
