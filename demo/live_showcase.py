@@ -145,7 +145,7 @@ def main():
                 "conv-clinical-01",
                 "mcp_calendar_tool",
                 "scheduling_agent",
-                "tool_result",
+                "tool_boundary",
                 extra_submessages=[b64_sub],
             ),
         )

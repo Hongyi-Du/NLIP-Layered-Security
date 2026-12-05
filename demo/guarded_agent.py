@@ -55,7 +55,11 @@ def inspect_stateguard_and_a2a(nlip_norm: dict, subs_raw: list[dict], st: dict, 
             st.setdefault("auth_scope", s["content"])
     scope = st.get("auth_scope")
     if scope:
-        text_blob = json.dumps(nlip_norm, ensure_ascii=False).lower()
+        non_meta_subs = [
+            p for p in (nlip_norm.get("Submessages") or [])
+            if not str(p.get("Label", "")).startswith("nlip.security.")
+        ]
+        text_blob = (str(nlip_norm.get("Content", "")) + " " + json.dumps(non_meta_subs, ensure_ascii=False)).lower()
         consent_ok = bool(scope.get("consent_present", False))
         if not consent_ok:
             for kw in scope.get("forbidden_keywords") or scope.get("forbidden_actions") or []:
@@ -83,13 +87,17 @@ def inspect_stateguard_and_a2a(nlip_norm: dict, subs_raw: list[dict], st: dict, 
         k in raw_s for k in ("resource_refs", "artifacts", "delegation", "task_requests")
     ):
         a2a: A2APolicyGuard = st.setdefault("a2a_guard", A2APolicyGuard())
-        ctx = Context(control_point=ControlPoint.ingress, sender=env.get("client_endpoint", ""),
-                      recipient=env.get("server_endpoint", ""))
+        ctx = Context(
+            control_point=ControlPoint.ingress,
+            conversation_id=st.get("conv_id"),
+            sender=env.get("client_endpoint", ""),
+            receiver=env.get("server_endpoint", ""),
+        )
         dec = a2a.inspect(nlip_norm, ctx)
         if dec.action != Action.allow:
             ms = round((time.perf_counter() - t0) * 1000, 3)
-            return {"action": dec.action.value, "tier": f"a2a_policy ({','.join(dec.rule_ids)})",
-                    "latency_ms": ms, "reason": dec.reason}
+            return {"action": dec.action.value, "tier": "a2a_policy",
+                    "latency_ms": ms, "reason": "; ".join(dec.reasons)}
     return None
 
 
